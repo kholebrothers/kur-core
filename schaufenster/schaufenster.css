@@ -1,0 +1,168 @@
+/* Schaufenster — BELEGUNG, kein Kerninhalt.
+   Farben, Texte und Formen dieser Seite gehören dem Wirt. Was der Kern
+   davon braucht, sind zwei Dinge: die Variablen --cat-* (er fragt sie über
+   wirt.css ab) und die Klassen, die er selbst setzt. */
+
+:root{
+  color-scheme: light dark;
+  --bg:#FFFCF0; --surface:#F2F0E5; --ink:#100F0F; --linie:#DAD8CE;
+  --berry:#A02F6F; --yolk:#AD8301;
+  --cat-o:var(--ink);
+  --cat-k:var(--ink);
+  --cat-s:color-mix(in oklab, var(--ink) 62%, var(--surface));
+  --cat-f:color-mix(in oklab, var(--ink) 34%, var(--surface));
+  --cat-b:var(--berry);
+  --cat-c:var(--yolk);
+  --cat-c2:color-mix(in oklab, var(--yolk) 64%, var(--ink));
+}
+:root:not([data-theme="light"]){ }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#100F0F; --surface:#1C1B1A; --ink:#CECDC3; --linie:#282726;
+    --berry:#CE5D97; --yolk:#D0A215;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#100F0F; --surface:#1C1B1A; --ink:#CECDC3; --linie:#282726;
+  --berry:#CE5D97; --yolk:#D0A215;
+}
+:root[data-phase="nacht"]{ --bg:#16151A; --surface:#211F27; --ink:#CECDC3; --linie:#2C2A33; }
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-block:24px; padding-left:16px; padding-right:16px;
+}
+#seite{max-width:640px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.unterzeile{margin:0 0 20px;opacity:.72;font-size:13.5px}
+a{color:inherit}
+
+.karte{
+  background:var(--surface); border:1px solid var(--linie); border-radius:14px;
+  padding:16px; margin-bottom:14px;
+}
+.karte h2{font-size:14px;margin:0 0 10px;letter-spacing:.02em;text-transform:uppercase;opacity:.65}
+.hoch{min-height:210px}
+
+.zeile{
+  display:flex; align-items:center; gap:10px;
+  padding:9px 10px; border-radius:10px; cursor:pointer;
+  border:1px solid transparent;
+}
+.zeile + .zeile{margin-top:6px}
+.zeile:hover{border-color:var(--linie)}
+.zeile.erledigt{opacity:.55; text-decoration:line-through}
+.kasten{display:inline-flex}
+.kasten input{width:18px;height:18px;accent-color:var(--berry);margin:0}
+
+.regler{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:13.5px}
+.regler label{display:flex;align-items:center;gap:8px}
+.regler input[type=range]{width:150px}
+.regler select{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--linie);background:var(--bg);color:inherit}
+.zahlen{margin-top:10px;font-size:13px;opacity:.72}
+button.brille{
+  font:inherit;padding:6px 11px;border-radius:9px;cursor:pointer;
+  border:1px solid var(--linie);background:var(--bg);color:inherit;
+}
+button.brille[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+.gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:5px}
+.feld{aspect-ratio:1;border-radius:6px;background:var(--linie)}
+
+/* Die Landschaft, wie der Begleiter sie liest. */
+#sicht{position:fixed;inset:0;pointer-events:none;z-index:60}
+#sicht .weg{stroke:var(--berry);stroke-width:2;stroke-dasharray:5 4;opacity:.75}
+#sicht .wand{stroke:var(--yolk);stroke-width:2;opacity:.75}
+
+/* ================================================================
+   Ab hier: der Vertrag mit dem Kern. Diese Klassen setzt er, dieses
+   Stylesheet bedient sie. Wer anzeige/ ersetzt, erbt genau das.
+   ================================================================ */
+#cat{
+  position:fixed;left:0;top:0;z-index:45;pointer-events:none;
+  width:72px;height:56px;
+  transition:transform .9s cubic-bezier(.33,.9,.35,1);
+  will-change:transform;
+  /* Er wächst mit der Stufe (scale im Kern). Der Bezugspunkt liegt unten in
+     der Mitte, damit die Füße auf der Kante stehen bleiben und die Welt
+     weiter mit 72x56 rechnen kann. */
+  transform-origin:50% 100%;
+}
+#cat.flip{scale:-1 1}
+.cat-btn{
+  pointer-events:none;position:relative;display:block;border:0;background:none;
+  width:72px;height:56px;padding:0;overflow:visible;
+  -webkit-tap-highlight-color:transparent;
+}
+.cat-canvas{
+  position:absolute;left:0;bottom:-1px;display:block;
+  image-rendering:pixelated;pointer-events:none;
+}
+
+/* ---- Posen ---- */
+#cat.is-hop .cat-canvas{animation:cathop .6s cubic-bezier(.3,1.5,.4,1)}
+#cat.is-purr .cat-canvas{animation:catpurr .5s ease-in-out 3}
+#cat.is-roll .cat-canvas{animation:catroll 1.4s ease-in-out}
+#cat.is-chase .cat-canvas{animation:catchase 1.6s linear}
+#cat.is-loaf .cat-canvas{transform:translateY(4px)}
+#cat.is-tailplay .cat-canvas{animation:tailplay 1.05s ease-in-out infinite}
+#cat.is-pounce .cat-canvas{animation:pounce .78s cubic-bezier(.3,1.4,.4,1)}
+#cat.is-knead .cat-canvas{animation:catpurr .52s ease-in-out infinite}
+#cat.is-belly .cat-canvas{animation:belly .7s cubic-bezier(.3,1.3,.4,1) forwards}
+#cat.is-sleep .cat-canvas{transform:translateY(5px)}
+#cat.is-peek-l .cat-canvas{transform:rotate(9deg)}
+#cat.is-peek-r .cat-canvas{transform:rotate(-9deg)}
+
+@keyframes cathop{0%{transform:translateY(0)}40%{transform:translateY(-16px)}100%{transform:translateY(0)}}
+@keyframes catpurr{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes catroll{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(180deg) translateY(6px)}}
+@keyframes catchase{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes tailplay{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes pounce{
+  0%{transform:translateY(0) scaleY(1)}
+  28%{transform:translateY(4px) scaleY(.84)}
+  62%{transform:translateY(-15px) scaleY(1.1)}
+  100%{transform:translateY(0) scaleY(1)}
+}
+@keyframes belly{0%{transform:rotate(0) translateY(0)}100%{transform:rotate(166deg) translateY(-5px)}}
+
+/* ---- Sprechblase ---- */
+.cat-say{
+  position:absolute;left:50%;bottom:56px;transform:translate(-50%,6px);
+  min-width:120px;max-width:min(240px,60vw);
+  background:var(--ink);color:var(--bg);
+  padding:9px 12px;border-radius:12px;
+  font-size:12.5px;line-height:1.35;text-align:center;
+  opacity:0;transition:opacity .24s, transform .24s;
+  pointer-events:none;
+}
+.cat-say.show{opacity:1;transform:translate(-50%,0)}
+.cat-say::after{
+  content:"";position:absolute;left:calc(50% + var(--arrow, 0px));top:100%;margin-left:-5px;
+  border:5px solid transparent;border-top-color:var(--ink);
+}
+
+/* ---- Verstecken und Spielen ---- */
+body.katz-verdeckt #cat{z-index:0}
+body.katz-verdeckt .karte{position:relative;z-index:1}
+
+@keyframes katzTapp{0%{transform:translateX(0)}30%{transform:translateX(3px)}62%{transform:translateX(-2px)}100%{transform:translateX(0)}}
+.katz-tapp{animation:katzTapp .48s ease-out}
+@keyframes katzTipp{0%{transform:scale(1)}38%{transform:scale(.84) rotate(-7deg)}100%{transform:scale(1)}}
+.katz-tipp{animation:katzTipp .48s cubic-bezier(.2,1.5,.4,1)}
+@keyframes katzReib{0%{transform:rotate(0)}32%{transform:rotate(.45deg)}68%{transform:rotate(-.3deg)}100%{transform:rotate(0)}}
+.katz-reib{animation:katzReib 1.5s ease-in-out}
+@keyframes katzSchubs{0%{transform:translate(0,0)}34%{transform:translate(4px,-3px) rotate(3deg)}100%{transform:translate(0,0)}}
+.katz-schubs{animation:katzSchubs .56s cubic-bezier(.3,1.4,.4,1)}
+
+/* Effekte gehören dem Wirt, nicht dem Kern. */
+.funke{
+  position:fixed;pointer-events:none;z-index:70;font-size:14px;color:var(--berry);
+  animation:funke .9s ease-out forwards;
+}
+@keyframes funke{
+  0%{transform:translate(-50%,-50%) scale(.6);opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}
+}

@@ -80,6 +80,24 @@ Zwei Zusagen gelten und werden vom Kern getestet, nicht von der App:
 1. Es erscheint und verschwindet nie aus dem Nichts.
 2. Seine Spielszenen ändern keine Daten.
 
+## Schaufenster
+
+    https://kur-core.khole.workers.dev
+
+Der Begleiter, live, auf einer Seite, die nichts kann außer ihn auszustellen.
+Sie liegt in `schaufenster/` und ist **Belegung**: sie stempelt das Gelände,
+reicht Silhouette, Sätze und Tageskontext hinein und besitzt jeden Text und
+jede Farbe dort. Der Kern kennt nichts davon.
+
+Der Sinn ist nicht die Schauseite, sondern der Beweis: `npm test` zeigt, dass
+die Mechanik stimmt, aber nicht, dass die Module ohne Bundler im Browser
+zusammenfinden. Der Quelltext auf dieser Seite ist Zeile für Zeile der aus dem
+Git — es gibt keine zweite Fassung, die abweichen könnte.
+
+Der Worker dahinter (`server/worker.js`) liefert vorerst nur Dateien aus.
+Schema, Wertevertrag und `/api/state` sind Fahrplan-Schritt 5 und stehen noch
+aus.
+
 ## Konformität
 
 Die acht Begleiter-Tests der Vier-Wochen-Kur — `katze`, `bewegung`, `klettern`,

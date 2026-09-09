@@ -8,6 +8,21 @@ Quelle für alles: `~/projects/lifetracker`, Stand 09.09.2026.
 
 ## Offen
 
+**Der Worker steht vor seinem Fahrplan-Schritt.** `server/worker.js` und
+`wrangler.jsonc` sind auf ausdrücklichen Wunsch vorgezogen worden, damit
+`kur-core` in seiner jetzigen Form ausgeliefert ist — Fahrplan-Schritt 5 ist
+damit **nicht** erledigt. Der Worker liefert Dateien aus und beantwortet
+`/gesundheit`, sonst nichts. Schema, Wertevertrag, `/api/state`, ETag-Poll und
+Warteschlange fehlen vollständig, ebenso jede D1-Bindung. Wer ihn für mehr
+hält, als er ist, baut auf einer Attrappe.
+
+**Das Schaufenster ist Belegung im Kern-Repo.** `schaufenster/` und
+`index.html` sind eine kleine Wirtsanwendung: Texte, Farben, Kleinigkeiten,
+Effekte. Sie gehören der Sache nach in eine App, liegen aber hier, weil der
+Kern sonst keine laufende Instanz hätte. Dasselbe Problem wie bei
+`test/beispiel/`, nur sichtbarer — und derselbe Ausweg wäre der richtige:
+sobald App Nummer zwei benannt ist, gehört das dorthin.
+
 **Die zweite App fehlt.** `@fraktal/core` hatte `fraktal-demo` als
 Abnahmeinstanz. Hier gibt es bisher genau eine Belegung. Die Schnittkante wird
 an mindestens einer Stelle falsch liegen — am wahrscheinlichsten bei den Texten

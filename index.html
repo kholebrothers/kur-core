@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>@kur/core — der Begleiter</title>
+<meta name="description" content="Der Begleiter aus @kur/core, live. Native ES-Module, kein Bundler, kein Build-Schritt.">
+<link rel="stylesheet" href="/schaufenster/schaufenster.css">
+</head>
+<body>
+<main id="seite">
+  <h1>@kur/core — der Begleiter</h1>
+  <p class="unterzeile">
+    Fahrplan-Schritt 3, live. Diese Seite ist <strong>Belegung</strong>: sie
+    stempelt das Gelände, reicht Silhouette, Sätze und Tageskontext hinein und
+    besitzt jeden Text und jede Farbe hier. Der Kern kennt nichts davon.
+    Native ES-Module, kein Bundler — <em>Quelltext anzeigen</em> zeigt genau
+    das, was ausgeliefert wurde.
+  </p>
+
+  <section class="karte" data-katze="wand stups" data-stups="reiben">
+    <h2>Ein paar Kleinigkeiten</h2>
+    <div id="kleinigkeiten"></div>
+  </section>
+
+  <section class="karte hoch" data-katze="wand stups" data-stups="reiben">
+    <h2>Etwas Hohes zum Klettern</h2>
+    <p style="margin:0;opacity:.72;font-size:13.5px">
+      Diese Karte trägt <code>data-katze="wand"</code>. Ihre Oberkante ist ein
+      Weg, ihre senkrechten Kanten sind Kletterwände, und hinter ihr kann er
+      sich verstecken. Ohne den Stempel wäre sie für ihn nicht vorhanden —
+      egal wie hoch.
+    </p>
+    <div class="gitter" style="margin-top:14px">
+      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+    </div>
+  </section>
+
+  <section class="karte" data-katze="weg">
+    <h2>Der Tageskontext</h2>
+    <div class="regler">
+      <label>Kurtag
+        <input type="range" id="tag" min="1" max="30" value="1">
+        <output id="tag-zahl">1</output>
+      </label>
+      <label>Tageszeit
+        <select id="phase">
+          <option value="morgen">Morgen</option>
+          <option value="tag" selected>Tag</option>
+          <option value="abend">Abend</option>
+          <option value="nacht">Nacht</option>
+        </select>
+      </label>
+      <button class="brille" id="brille" type="button" aria-pressed="false">
+        Landschaft zeigen
+      </button>
+    </div>
+    <p class="zahlen">
+      Stufe <strong id="stufe">0</strong> · heute erledigt
+      <strong id="erledigt">0</strong>
+    </p>
+  </section>
+
+  <section class="karte" data-katze="weg">
+    <h2>Was hier zu sehen ist</h2>
+    <p style="margin:0 0 8px;font-size:13.5px">
+      Er springt nicht an Zufallsstellen. Er liest die Seite als Landschaft:
+      Oberkanten sind Wege, senkrechte Kanten hoher Blöcke sind Kletterwände.
+      Schieb den Kurtag hoch, dann taut er auf — Halsband ab Tag 4, Wangen ab
+      10, Anhänger ab 18. Hak etwas ab, dann wird er zügiger. Stell die
+      Tageszeit auf Nacht, dann döst er.
+    </p>
+    <p style="margin:0;font-size:13.5px">
+      Streicheln geht mit einem Klick auf ihn — pixelgenau, nicht auf sein
+      Rechteck.
+    </p>
+  </section>
+</main>
+
+<svg id="sicht" hidden xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module" src="/schaufenster/schaufenster.js"></script>
+</body>
+</html>
