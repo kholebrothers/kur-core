@@ -17,6 +17,7 @@
    ===================================================================== */
 
 import { erzeugeBegleiter } from "../begleiter/begleiter.js";
+import { zeigeEinrichtung } from "./einrichtung-ansicht.js";
 import { KATZE } from "../test/beispiel/katze.js";
 import { SAETZE } from "../test/beispiel/saetze.js";
 
@@ -34,8 +35,11 @@ const KLEINIGKEITEN = [
 const zustand = {
   tag: 1,
   phase: "tag",
-  erledigt: new Set()
+  erledigt: new Set(),
+  ich: null                    // was die Einrichtung ergeben hat
 };
+
+const SPEICHER = "schaufenster.einrichtung";
 
 /* ---- Der Tageskontext, den der Kern bekommt --------------------- */
 /* Genau das Wertobjekt aus der App: {tag, st, n, best, name, p, ...}. Der
@@ -50,7 +54,7 @@ function kontext() {
     st: Math.min(zustand.tag, 5),
     n: zustand.erledigt.size,
     best: 7,
-    name: "du",
+    name: (zustand.ich && zustand.ich.person.name) || "du",
     p: zustand.phase,
     gesternLeer: false,
     tiefe: zustand.phase === "nacht" ? 0.6 : 0,
@@ -138,6 +142,20 @@ function stand() {
 }
 
 /* ---- Und los ----------------------------------------------------- */
+/* Beim ersten Besuch fragt die Einrichtung zwei Dinge, und nur das zweite
+   zählt. Was sie ergibt, schreibt der Wirt — der Ablauf im Kern schreibt
+   nichts, er sagt nur, was zu schreiben wäre. Hier ist "schreiben" der
+   localStorage; in einer echten App wäre es D1. */
+function gemerkt() {
+  try { return JSON.parse(localStorage.getItem(SPEICHER) || "null"); } catch (e) { return null; }
+}
+function merken(ergebnis) {
+  const abgelegt = {person: ergebnis.person, einstellungen: {}};
+  for (const e of ergebnis.einstellungen) abgelegt.einstellungen[e.schluessel] = {wert: e.wert, ab: e.ab};
+  try { localStorage.setItem(SPEICHER, JSON.stringify(abgelegt)); } catch (e) {}
+  return abgelegt;
+}
+
 const begleiter = erzeugeBegleiter({
   id: "cat",                    // damit das Stylesheet dieser Seite greift
   silhouette: KATZE,
@@ -149,8 +167,31 @@ const begleiter = erzeugeBegleiter({
   beobachten: document.getElementById("seite")
 });
 
-begleiter.start();
-stand();
+/* Der Vorhang geht erst auf, wenn klar ist, wer da ist. */
+(async function los() {
+  zustand.ich = gemerkt();
+  if (!zustand.ich) {
+    const ergebnis = await zeigeEinrichtung({
+      /* Ob ein Name vergeben ist, weiß nur der Wirt. Hier ist niemand sonst
+         da, also ist auch nie einer vergeben. */
+      pruefeName: () => null
+    });
+    zustand.ich = merken(ergebnis);
+    wirt.rain();
+  }
+  document.getElementById("seite").hidden = false;
+  document.getElementById("wer").textContent = zustand.ich.person.name;
+  begleiter.start();
+  stand();
+  setTimeout(() => begleiter.say("Da bist du ja, " + zustand.ich.person.name + ".", 4200), 2200);
+})();
+
+/* Noch einmal von vorn — sonst wäre die Einrichtung nach dem ersten Besuch
+   nicht mehr zu sehen, und genau die soll dieses Schaufenster ja zeigen. */
+document.getElementById("neu").addEventListener("click", () => {
+  try { localStorage.removeItem(SPEICHER); } catch (e) {}
+  location.reload();
+});
 
 /* Zum Zusehen: die Landschaft einblenden, wie der Begleiter sie liest. */
 const sicht = document.getElementById("sicht");

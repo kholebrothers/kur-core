@@ -34,7 +34,10 @@ die Tests mit um — sie sind der Beweis, den der Kern selbst führt.
    `data-katze`, Wirtsfunktionen hineingereicht, Speicherpräfix und
    Silhouette aus der Konfiguration.
 4. **`domaene/`** — Datum, Zustand, Lauf, Einstellungen, Vorsatz, Sonne.
-   Reine Funktionen, kein DOM, kein `fetch`.
+   Reine Funktionen, kein DOM, kein `fetch`. *Angefangen:*
+   `einrichtung.js` — der Ablauf, den ein Erstnutzer durchläuft (Name, dann
+   das erste Commitment; Datum und Ort werden gesetzt, nicht gefragt). Der
+   Rest steht aus.
 5. **`netz/`** und **`server/`** — Warteschlange, ETag-Poll; Worker, Schema,
    Wertevertrag.
 6. **`anzeige/`** und **`fest/`** — der größte Schritt, deshalb zuletzt.

@@ -12,7 +12,8 @@
 
 /* ---- Ein Element ------------------------------------------------- */
 
-/** Ein sehr kleiner Selektor: `[data-x]`, `[data-x~="wert"]`, `#id`, `.klasse`. */
+/** Ein sehr kleiner Selektor: `[data-x]`, `[data-x~="wert"]`, `#id`, `.klasse`,
+    und der nackte Elementname. */
 function passt(el, sel) {
   let m = /^\[data-([\w-]+)(?:~?=["']?([^"'\]]*)["']?)?\]$/.exec(sel.trim());
   if (m) {
@@ -26,6 +27,8 @@ function passt(el, sel) {
   if (m) return el.id === m[1];
   m = /^\.(\S+)$/.exec(sel.trim());
   if (m) return el.classList.contains(m[1]);
+  m = /^([a-zA-Z][\w-]*)$/.exec(sel.trim());
+  if (m) return el.tag === m[1].toLowerCase();
   return false;
 }
 
@@ -34,7 +37,7 @@ export function element(opt) {
   const horcher = new Map();
   const el = {
     id: opt.id || "",
-    className: "",
+    tag: (opt.tag || "div").toLowerCase(),
     hidden: false,
     textContent: "",
     dataset: Object.assign({}, opt.daten),
@@ -50,6 +53,10 @@ export function element(opt) {
       contains(c) { return this._.has(c); }
     },
     appendChild(k) { k.eltern = el; el.kinder.push(k); return k; },
+    replaceChildren(...k) {
+      el.kinder = [];
+      k.forEach((x) => (x && x._fragment ? x.kinder : [x]).forEach((y) => el.appendChild(y)));
+    },
     remove() { if (el.eltern) el.eltern.kinder = el.eltern.kinder.filter((x) => x !== el); },
     getBoundingClientRect() {
       const r = el._rect;
@@ -85,6 +92,18 @@ export function element(opt) {
     width: 0, height: 0,
     getContext: () => opt.ctx || null
   };
+  /* Im Browser sind className und classList zwei Sichten auf dieselbe Sache.
+     Eine Attrappe, die sie auseinanderlaufen lässt, macht Tests blind für
+     alles, was den einen Weg setzt und den anderen liest. */
+  Object.defineProperty(el, "className", {
+    enumerable: true,
+    get() { return [...el.classList._].join(" "); },
+    set(v) {
+      el.classList._.clear();
+      String(v).trim().split(/\s+/).forEach((c) => c && el.classList._.add(c));
+    }
+  });
+  if (opt.klassen) el.className = opt.klassen;
   return el;
 }
 
@@ -103,7 +122,9 @@ export function dokument(kinder) {
     hidden: false,
     body,
     documentElement: element({id: "html"}),
-    createElement: () => element(),
+    createElement: (tag) => element({tag}),
+    createTextNode: (t) => element({tag: "#text", text: t}),
+    createDocumentFragment: () => { const f = element({tag: "#fragment"}); f._fragment = true; return f; },
     querySelectorAll(sel) { return body.querySelectorAll(sel); },
     querySelector(sel) { return body.querySelector(sel); },
     addEventListener: body.addEventListener,

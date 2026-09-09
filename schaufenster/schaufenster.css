@@ -166,3 +166,44 @@ body.katz-verdeckt .karte{position:relative;z-index:1}
   0%{transform:translate(-50%,-50%) scale(.6);opacity:1}
   100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}
 }
+
+
+/* ================================================================
+   Die Einrichtung — Belegung. Der Ablauf im Kern kennt davon nichts.
+   ================================================================ */
+#einrichtung{
+  position:fixed;inset:0;z-index:80;overflow-y:auto;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding-block:32px;padding-left:16px;padding-right:16px;
+}
+.e-karte{
+  width:100%;max-width:440px;
+  background:var(--surface);border:1px solid var(--linie);border-radius:16px;
+  padding:26px 24px;
+}
+.e-klein{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+.e-karte h2{margin:0 0 12px;font-size:22px;line-height:1.25}
+.e-lead{margin:0 0 18px;font-size:14px;opacity:.78}
+.e-liste{margin:0 0 20px;padding-left:18px;font-size:13.5px;line-height:1.5}
+.e-liste li + li{margin-top:7px}
+.e-schwur{
+  margin:0 0 18px;padding:14px 16px;font-size:14px;line-height:1.5;
+  border-left:3px solid var(--berry);background:var(--bg);border-radius:0 10px 10px 0;
+}
+.e-feld{display:block;margin-bottom:12px}
+.e-feld span{display:block;font-size:12px;opacity:.6;margin-bottom:5px}
+.e-feld input{
+  width:100%;font:inherit;font-size:16px;padding:11px 13px;
+  border:1px solid var(--linie);border-radius:10px;
+  background:var(--bg);color:inherit;
+}
+.e-feld input:focus{outline:2px solid var(--berry);outline-offset:1px}
+.e-fehler{min-height:20px;margin:0 0 12px;font-size:13px;color:var(--berry)}
+.e-knopf{
+  display:block;width:100%;font:inherit;font-size:15px;padding:12px;
+  border-radius:11px;cursor:pointer;border:1px solid var(--linie);
+  background:var(--bg);color:inherit;
+}
+.e-knopf.e-haupt{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.e-knopf.e-leise{margin-top:8px;border-color:transparent;opacity:.6;font-size:13.5px}

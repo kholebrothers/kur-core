@@ -8,7 +8,12 @@
 <link rel="stylesheet" href="/schaufenster/schaufenster.css">
 </head>
 <body>
-<main id="seite">
+<!-- Der Vorhang: beim ersten Besuch die Einrichtung, dahinter die Seite. -->
+<div id="einrichtung" hidden>
+  <div id="einrichtung-inhalt" class="e-karte"></div>
+</div>
+
+<main id="seite" hidden>
   <h1>@kur/core — der Begleiter</h1>
   <p class="unterzeile">
     Fahrplan-Schritt 3, live. Diese Seite ist <strong>Belegung</strong>: sie
@@ -81,6 +86,17 @@
       Streicheln geht mit einem Klick auf ihn — pixelgenau, nicht auf sein
       Rechteck.
     </p>
+  </section>
+
+  <section class="karte" data-katze="weg">
+    <h2>Die Einrichtung</h2>
+    <p style="margin:0 0 10px;font-size:13.5px">
+      Angemeldet als <strong id="wer">—</strong>. Der Ablauf dahinter steht in
+      <code>domaene/einrichtung.js</code> und kennt zwei Schritte und ein paar
+      Fehlerschlüssel — keinen einzigen Satz. Jedes Wort, das du dort gelesen
+      hast, gehört dieser Seite. Datum und Ort wurden gesetzt, nicht gefragt.
+    </p>
+    <button class="brille" id="neu" type="button">Noch einmal von vorn</button>
   </section>
 </main>
 

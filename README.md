@@ -9,9 +9,11 @@ Der Kern besitzt die **Mechanik**. Eine App besitzt ihre **Belegung**.
     kur-core/            Mechanik   — kennt keine Häkchen, keine Texte, kein Tier
     vier-wochen-kur/     Belegung   — Habits, Texte, Effekte, Begleiter-Sätze, eigene D1
 
-> **Stand: `begleiter/` steht, sonst nichts.** Fahrplan-Schritt 3 ist erledigt
-> — der Begleiter läuft hier, mit seiner Konformitätssuite und ohne Kenntnis
-> irgendeiner App. Alles andere ist noch Gerüst. Was der Kern werden soll,
+> **Stand: `begleiter/` steht, dazu die Einrichtung.** Fahrplan-Schritt 3 ist
+> erledigt — der Begleiter läuft hier, mit seiner Konformitätssuite und ohne
+> Kenntnis irgendeiner App. Aus Schritt 4 ist `domaene/einrichtung.js`
+> vorgezogen: der Ablauf, den ein Erstnutzer durchläuft. Alles andere ist noch
+> Gerüst. Was der Kern werden soll,
 > steht in diesem Dokument; wann was herkommt, in [FAHRPLAN.md](FAHRPLAN.md);
 > woher es stammt und was daran noch app-spezifisch ist, in
 > [docs/HERKUNFT.md](docs/HERKUNFT.md).

@@ -8,6 +8,22 @@ Quelle für alles: `~/projects/lifetracker`, Stand 09.09.2026.
 
 ## Offen
 
+**Der Link-Hinweis hat keine Heimat.** „Wer den Link hat, kann als jede
+Person schreiben" muss laut dem Punkt weiter unten im Kern deutlich stehen.
+Er steht es nicht: `domaene/einrichtung.js` führt den Ablauf und besitzt
+absichtlich keinen Satz, also kann er den Hinweis auch nicht erzwingen. Im
+Schaufenster steht er — als Aufzählungspunkt im Vorsatz, vor der Unterschrift.
+Das ist die richtige Stelle, aber eine App könnte ihn dort einfach weglassen.
+Wenn der Kern das garantieren soll, braucht er einen Weg, eine Zusage zu
+verlangen, ohne sie zu formulieren. Das ist noch nicht entworfen.
+
+**`domaene/` ist angefangen, nicht fertig.** `einrichtung.js` steht, weil der
+Setup-Dialog danach verlangte. Datum und Tageswechsel, Zustand, Lauf,
+Einstellungen mit `ab`-Semantik und der Sonnenstand fehlen weiterhin —
+Fahrplan-Schritt 4 ist damit **nicht** erledigt. `einrichtung.js` gibt die
+`ab`-Werte heute selbst aus, statt sich auf eine Einstellungsmechanik zu
+stützen, die es noch nicht gibt; das gehört zusammengeführt, sobald sie da ist.
+
 **Der Worker steht vor seinem Fahrplan-Schritt.** `server/worker.js` und
 `wrangler.jsonc` sind auf ausdrücklichen Wunsch vorgezogen worden, damit
 `kur-core` in seiner jetzigen Form ausgeliefert ist — Fahrplan-Schritt 5 ist
@@ -90,6 +106,29 @@ dieses einen Tieres aus. Ein ruhigeres Tier bräuchte andere. Nicht dringend,
 aber es ist Belegung, die als Mechanik verkleidet ist.
 
 ## Erledigt
+
+### `domaene/einrichtung.js` — der Setup-Dialog
+
+Vorgezogen aus Fahrplan-Schritt 4, weil ein Erstnutzer sonst vor einer leeren
+Seite steht. Zwei Schritte: **Name**, dann **das erste Commitment**. Datum und
+Ort werden gesetzt, nicht gefragt — jede zusätzliche Frage verwässert die eine,
+die zählt, und ein Erstnutzer hat auf beide keine interessante Antwort.
+
+Der Ablauf ist eine reine Zustandsmaschine: kein DOM, kein `fetch`, kein
+Speicher. Er sagt am Ende, **was geschrieben werden soll** (`start` und
+`pledge`, mit `ab` = Tag der Unterschrift); geschrieben wird beim Wirt. Fehler
+kommen als Schlüssel heraus (`"name-leer"`, `"unterschrift-leer"`), nicht als
+Text.
+
+Herkunft: `pledgeHtml()` und der `pledge`-Zweig in `public/app.js`. Was dort
+noch fehlte und hier dazukam: dass der Ablauf überhaupt einer ist. In der App
+ist die Unterschrift ein Sonderfall des Renderers, der greift, wenn `pledge`
+nicht gesetzt ist — hier ist sie ein Schritt mit einem Davor und einem Danach.
+
+Zwei Dinge sind Konfiguration geworden, weil sie Haltung sind und nicht
+Mechanik: wie streng die Unterschrift geprüft wird (`unterschrift`), und wie
+lang ein Name sein darf (`nameMax`). Ob ein Name vergeben ist, weiß nur der
+Wirt — er hat die Liste, also prüft er (`pruefeName`).
 
 ### `begleiter/` — Fahrplan-Schritt 3
 
