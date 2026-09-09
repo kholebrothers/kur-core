@@ -272,3 +272,36 @@ export function mitZufall(wert, fn) {
   Math.random = () => wert;
   try { return fn(); } finally { Math.random = echt; }
 }
+
+/* ---- Begleiter --------------------------------------------------- */
+
+/**
+ * Ein Tageskontext, wie ihn der Wirt liefert. Voreingestellt: Kurtag 1,
+ * nichts erledigt, Vormittag.
+ */
+export function tagKontext(ueber) {
+  return Object.assign({
+    tag: 1, st: 0, n: 0, best: 0, name: "Kim", p: "morgen",
+    gesternLeer: false, tiefe: 0, v: null, vtext: ""
+  }, ueber);
+}
+
+/**
+ * Eine Welt, die nichts tut, außer mitzuschreiben, was der Begleiter ihr
+ * sagt. Die Reihenfolge ist der Kern: abgesetzt wird vor dem Übergeben.
+ */
+export function protokollWelt() {
+  const w = {
+    manuellStand: null, gesetzt: null, setzZaehler: 0, gerufen: [], spur: [],
+    breite: 72, hoehe: 56,
+    messen() {}, streunen() {}, zoomies() {}, anhalten() {}, setSchwung() {},
+    schau() {}, blick: () => 0, beschaeftigt: () => false, tick: () => null,
+    position: () => ({fx: 0, fy: 0, dir: 1}),
+    landschaft: () => ({kanten: [], waende: []}),
+    zustand: () => ({}),
+    gehZu(el) { w.gerufen.push(el); return true; },
+    setzen(fx, fy) { w.gesetzt = [fx, fy]; w.setzZaehler++; w.spur.push("setzen"); },
+    manuell(an) { w.manuellStand = !!an; w.spur.push("manuell:" + !!an); }
+  };
+  return w;
+}
