@@ -1,0 +1,20 @@
+{
+  "name": "@kur/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kern für Tracker-Apps nach dem Muster der Vier-Wochen-Kur",
+  "exports": {
+    "./define": "./define.js",
+    "./domaene/*": "./domaene/*",
+    "./netz/*": "./netz/*",
+    "./anzeige/*": "./anzeige/*",
+    "./fest/*": "./fest/*",
+    "./begleiter/*": "./begleiter/*",
+    "./server/*": "./server/*",
+    "./pwa/*": "./pwa/*"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
