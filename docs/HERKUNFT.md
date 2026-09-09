@@ -34,8 +34,119 @@ Klon-App es aus Versehen.
 
 **Der Begleiter hängt am Renderer.** Siehe README. Solange `anzeige/` und
 `begleiter/` beide im Kern liegen, ist das tragbar. Es ist der Punkt, an dem
-der Kern zerbricht, wenn jemand ihn falsch aufteilt.
+der Kern zerbricht, wenn jemand ihn falsch aufteilt. **Bleibt offen, bis
+`anzeige/` da ist** — und ist beim Umzug des Begleiters eher größer geworden,
+nicht kleiner: der Renderer schuldet jetzt nicht nur korrekte Geometrie,
+sondern auch die `data-katze`-Stempel und ein Dutzend Klassennamen (siehe
+unten).
+
+**Der Klassenvertrag ist eine Liste, keine Naht.** `begleiter.js` setzt
+`is-<pose>`, `spiel-<n>`, `flip`, `has-bow`, `katz-verdeckt`, `katz-tapp`,
+`katz-tipp`, `katz-reib`, `katz-schubs` und erwartet, dass ein Stylesheet sie
+bedient. Die Namen sind konfigurierbar (`klassen`), voreingestellt sind die
+der Vier-Wochen-Kur — damit Schritt 8 ein Nulltausch wird. Konfigurierbar ist
+aber nicht dasselbe wie generalisiert: eine App, die die Posen anders
+animieren will, muss neun Klassen kennen und raten, welche wann gilt. Das ist
+kein Vertrag, das ist eine Fundsache. Richtig wäre wahrscheinlich, dass
+`anzeige/` diese Klassen selbst stempelt und der Begleiter nur seinen Zustand
+meldet.
+
+**Das Verstecken benutzt `wand` als Versteck.** Sich hinter etwas stellen und
+an etwas hochklettern sind zwei verschiedene Fähigkeiten eines Blocks; hier
+teilen sie sich einen Stempel, weil in der einen App beides dieselben Karten
+waren. Die erste App, bei der das auseinanderfällt, braucht eine eigene Rolle.
+
+**`peek-l`/`peek-r` sind Ortsangaben in einem Posennamen.** Links und rechts
+stecken im Namen der Pose, statt aus der Richtung zu folgen, in die der
+Begleiter gerade schaut. Für ein Tier mit anderer Silhouette heißt das: zwei
+Posen zeichnen, wo eine plus Spiegelung genügt hätte.
+
+**Die Grenze der Silhouette ist noch nicht ausgemessen.** Der README zählt sie
+zur App, nennt die Katze aber zugleich „die mitgelieferte Voreinstellung".
+Beides zugleich geht nicht. Sie liegt vorerst unter `test/beispiel/` — als
+Belegung, nicht als Voreinstellung. Wenn der Kern ein Tier mitliefern soll,
+gehört es nach `begleiter/beispiel/` und in die `exports` der `package.json`;
+das ist eine Entscheidung, keine Verschiebung.
+
+**Die Zeitkonstanten sind Charakter, keine Mechanik.** Wie lange er döst
+(9–16 s), wann er sich meldet (5 min), wie lange er sich versteckt (6–15 s),
+wie oft er spricht (0.45) — das steht als Zahl im Kern und macht das Wesen
+dieses einen Tieres aus. Ein ruhigeres Tier bräuchte andere. Nicht dringend,
+aber es ist Belegung, die als Mechanik verkleidet ist.
 
 ## Erledigt
 
-*(noch nichts — hier steht Code erst ab Schritt 3 des Fahrplans)*
+### `begleiter/` — Fahrplan-Schritt 3
+
+Aus `public/cat-pixel.js`, `public/cat-welt.js` und dem `cat`-Controller in
+`public/app.js` (Zeilen 1461–2213). Die sechs vermessenen Kopplungen sind beim
+Schreiben gefallen, nicht danach:
+
+**Gelände.** `BLOCK_SEL` — zehn fest verdrahtete App-Klassennamen — ist weg.
+`welt.js` liest `data-katze="weg" | "wand"`. `"wand"` schließt `"weg"` ein.
+Die Geometrie darf weiter ablehnen (zu schmal, zu flach, halb aus dem Bild),
+aber sie darf nicht mehr erlauben: ein hoher Block ohne Stempel bekommt keine
+Kletterwände. Geprüft in `test/klettern.test.js`.
+
+**Spielziele.** `.card`, `.row`, `.chip`, `.min-chip`, `.check` sind weg.
+Dieselbe Konvention: `data-katze="stups"` mit `data-stups="tippen" |
+"reiben" | "schubsen"`, und `data-katze="punkt"` für die Stelle innerhalb
+eines Ziels, an die getippt wird. Geprüft in `test/spielen.test.js`.
+
+**Tageskontext.** Unverändert übernommen und zum Argument gemacht: `kontext()`
+liefert `{tag, st, n, best, name, p, gesternLeer, tiefe, v, vtext}`. Der Kern
+liest davon nur `tag` (Stufe), `n` (Schwung), `p` (Tageszeit) und `tiefe`;
+alles Übrige reicht er an die Sätze durch, ohne es zu kennen.
+
+**Wirtsfunktionen.** Keine Globalen mehr. `dokument`, `fenster`, `speicher`,
+`jetzt` und `wirt: {css, buzz, burst, rain}` werden bei der Konstruktion
+hineingereicht. `phase()` und `nachtTiefe()` sind im Tageskontext aufgegangen;
+`dailyHabits()`, `plan()` und `get()` steckten nur in `vorschlag()`/`angebot()`
+und sind damit ganz beim Wirt geblieben — der Kern schlägt nichts mehr selbst
+vor, er reicht den Vorschlag des Wirts als `{v}` durch. `render()` rief der
+Controller nie auf.
+
+**Speicherschlüssel.** `praefix` (voreingestellt `kur.`) plus `schluessel`
+(voreingestellt `cat.pets`, `cat.gehoert`). Der hintere Teil ist absichtlich
+geblieben: er steht im localStorage laufender Installationen, und wer ihn
+umbenennt, wirft deren Streicheleinheiten weg.
+
+**Silhouette.** Vollständig hinausgezogen. `bild.js` enthält nur noch die
+Regel — Kontur aus Silhouette, Schwanz als Kurve, Kopfdrehung, Beintakt,
+Zwischenlager. Umrisse, Posen, Farbnamen und der ganze Schmuck (Halsband,
+Wangen, Schleife, Schnarchblasen) kommen als Silhouette herein; ihr `aufsatz()`
+liefert, was über dem Körper liegt, und der Kern malt es, ohne zu wissen, was
+es ist. Belegt in `test/beispiel/katze.js`. Gegengeprüft: 20736 Einzelbilder
+über alle Posen, Stufen, Blickrichtungen und Zeitpunkte, Pixel für Pixel
+identisch mit der App.
+
+Dazu kamen drei Kopplungen, die nicht auf der Liste standen:
+
+- **Der Kern sprach selbst.** `"Oh. Hallo."`, `"Für dich. 🎀"` und
+  `"Wir zwei sind jetzt was Festes."` standen als deutsche Zeichenketten im
+  Controller. Sie sind jetzt die Töpfe `schleife` und `bund`; fehlt der Topf,
+  passiert nur das Sichtbare.
+- **Die Platzhalter waren aufgezählt.** `{v} {st} {tag} {best} {name}` standen
+  als fünf `.replace()` im Kern. Jetzt wird jedes `{wort}` aus dem
+  Tageskontext gefüllt — welche es gibt, bestimmt die App.
+- **Die vier Wochen steckten in `spielstufe()`.** Tag 4, 10, 18 sind
+  `stufen: [4, 10, 18]` geworden, und `n / 6` ist `schwungVoll`. Der Bogen
+  eines 28-tägigen Programms ist Belegung, nicht Mechanik.
+
+**Die Konformitätssuite** ist mit umgezogen: `katze`, `bewegung`, `klettern`,
+`kein-teleport`, `kein-schwanz-im-nichts`, `spielen`, `verschwinden`,
+`naht-app-welt`. Was darin auf den Quelltext der App zeigte — Greps auf
+`app.js` und `style.css` —, ist durch Verhalten ersetzt: nicht mehr „steht die
+Regel im Stylesheet", sondern „bewegt sich das Bild". Die Lader `welt-laden.js`
+und `bild-laden.js` sind nicht mitgekommen; hier gibt es echte ES-Module und
+echte Importe. Textchirurgie an Quelldateien kommt in diesem Repo nicht vor.
+
+Beide Zusagen aus `lifetracker/AUDIT.md` prüft jetzt der Kern:
+
+1. *Er erscheint und verschwindet nie aus dem Nichts.* — `verschwinden.test.js`:
+   er kommt zu Fuß über den Rand herein, keine Pose zeichnet ein leeres Bild,
+   und er wird genau einmal sichtbar.
+2. *Seine Spielszenen ändern keine Daten.* — `spielen.test.js`: nach jeder
+   Szene steht das Ziel wieder genau so da wie vorher, niemand hat es
+   geklickt, und der Kern bekommt gar kein Werkzeug, mit dem er schreiben
+   könnte.

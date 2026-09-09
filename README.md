@@ -9,9 +9,11 @@ Der Kern besitzt die **Mechanik**. Eine App besitzt ihre **Belegung**.
     kur-core/            Mechanik   — kennt keine Häkchen, keine Texte, kein Tier
     vier-wochen-kur/     Belegung   — Habits, Texte, Effekte, Begleiter-Sätze, eigene D1
 
-> **Stand: Gerüst.** Hier steht noch kein Code. Was der Kern werden soll, steht
-> in diesem Dokument; wann was herkommt, in [FAHRPLAN.md](FAHRPLAN.md); woher
-> es stammt und was daran noch app-spezifisch ist, in
+> **Stand: `begleiter/` steht, sonst nichts.** Fahrplan-Schritt 3 ist erledigt
+> — der Begleiter läuft hier, mit seiner Konformitätssuite und ohne Kenntnis
+> irgendeiner App. Alles andere ist noch Gerüst. Was der Kern werden soll,
+> steht in diesem Dokument; wann was herkommt, in [FAHRPLAN.md](FAHRPLAN.md);
+> woher es stammt und was daran noch app-spezifisch ist, in
 > [docs/HERKUNFT.md](docs/HERKUNFT.md).
 
 ## Die Grenze
@@ -59,12 +61,15 @@ Ihre app-seitige Kopplung ist vermessen und besteht aus sechs Dingen:
 
 | | heute in der App | im Kern |
 |---|---|---|
-| Gelände | `BLOCK_SEL`, zehn Klassennamen | Konvention `data-katze="weg"\|"wand"\|"stups"` |
-| Spielziele | `.card`, `.row`, `.chip`, `.check` | dieselbe Konvention |
-| Tageskontext | `{tag, st, best, p, tiefe, gesternLeer, v}` | bleibt, wird Argument |
-| Wirtsfunktionen | Globale | hineingereicht bei der Konstruktion |
-| Speicherschlüssel | `kur.cat.*` | Präfix aus der Konfiguration |
-| Silhouette | fest verdrahtet | hineingereicht — ein Klon bekommt ein anderes Tier |
+| Gelände | `BLOCK_SEL`, zehn Klassennamen | ✓ Konvention `data-katze="weg"\|"wand"` |
+| Spielziele | `.card`, `.row`, `.chip`, `.check` | ✓ `data-katze="stups"` + `data-stups="…"` |
+| Tageskontext | `{tag, st, best, p, tiefe, gesternLeer, v}` | ✓ unverändert, als Argument |
+| Wirtsfunktionen | Globale | ✓ hineingereicht bei der Konstruktion |
+| Speicherschlüssel | `kur.cat.*` | ✓ Präfix aus der Konfiguration |
+| Silhouette | fest verdrahtet | ✓ hineingereicht — ein Klon bekommt ein anderes Tier |
+
+Alle sechs sind gefallen. Was dabei zusätzlich auffiel — und was offen
+geblieben ist — steht in [docs/HERKUNFT.md](docs/HERKUNFT.md).
 
 **Der Preis, offen gesagt:** der Begleiter vermisst laufend echte DOM-Geometrie.
 Er hängt damit am Renderer des Kerns. Wer `anzeige/` ersetzt, erbt die Pflicht,
