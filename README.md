@@ -9,10 +9,10 @@ Der Kern besitzt die **Mechanik**. Eine App besitzt ihre **Belegung**.
     kur-core/            Mechanik   — kennt keine Häkchen, keine Texte, kein Tier
     vier-wochen-kur/     Belegung   — Habits, Texte, Effekte, Begleiter-Sätze, eigene D1
 
-> **Stand: `begleiter/` steht, `domaene/` hat angefangen.** Fahrplan-Schritt 3
-> ist erledigt — der Begleiter läuft hier, mit seiner Konformitätssuite und
-> ohne Kenntnis irgendeiner App. Aus Schritt 4 stehen Datum, Lauf und Kette
-> und die Einrichtung für Erstnutzer. Alles andere ist noch Gerüst. Was der Kern werden soll,
+> **Stand: `begleiter/` steht, `domaene/` und `server/` haben angefangen.**
+> Fahrplan-Schritt 3 ist erledigt. Aus Schritt 4 stehen Datum, Lauf, Kette,
+> Stand und die Einrichtung; aus Schritt 5 Schema und API auf einer eigenen D1.
+> `netz/`, `anzeige/` und `pwa/` sind noch Gerüst. Was der Kern werden soll,
 > steht in diesem Dokument; wann was herkommt, in [FAHRPLAN.md](FAHRPLAN.md);
 > woher es stammt und was daran noch app-spezifisch ist, in
 > [docs/HERKUNFT.md](docs/HERKUNFT.md).
@@ -86,22 +86,24 @@ Zwei Zusagen gelten und werden vom Kern getestet, nicht von der App:
     https://kur-core.khole.workers.dev
 
 Eine Wirtsanwendung nach dem Vorbild der Vier-Wochen-Kur, die mit dem Kern
-mitwächst. Im Moment: ein Kopf und eine Heldenkarte. Wer neu ist, wird **in
-der Karte** eingerichtet — Name, dann das eine Ja —, und dieselbe Karte zeigt
-danach den Lauf. Der Tag der Anmeldung zählt schon; die Kette beginnt mit
-einem vollen Punkt und wächst auf der Fibonacci-Leiter.
+mitwächst, auf echten Daten aus einer eigenen D1. Im Moment: ein Kopf und
+eine Heldenkarte.
 
-Die Zahlen sind echt, gerechnet mit `domaene/lauf.js` aus dem, was
-gespeichert ist — vorerst im Browser, weil der Kern noch keinen Server hat.
-Der Begleiter ist noch nicht eingezogen, obwohl `begleiter/` fertig ist.
+Wer neu ist, wird **in der Karte** eingerichtet — Name, dann das eine Ja.
+Der Tag der Anmeldung zählt schon; die Kette beginnt mit einem vollen Punkt
+und wächst auf der Fibonacci-Leiter. An jedem weiteren Tag steht dasselbe Ja
+wieder da, solange der Tag offen ist: **dabei sein ist das tägliche
+Minimum.** Unter der Kette steht, wer sonst noch dabei ist.
+
+Wer den Link hat, ist dabei — wie in der App. Wer einen Namen eintippt, den es
+schon gibt, ist diese Person. Kein Login ist eine Entscheidung, keine Lücke.
 
 Die Seite liegt in `schaufenster/` und ist **Belegung**: jedes Wort und jede
-Farbe gehört ihr, der Kern kennt nichts davon. Der Quelltext auf der Seite ist
-Zeile für Zeile der aus dem Git — es gibt keine zweite Fassung.
+Farbe gehört ihr. Der Begleiter ist noch nicht eingezogen, obwohl
+`begleiter/` fertig ist.
 
-Der Worker dahinter (`server/worker.js`) liefert vorerst nur Dateien aus.
-Schema, Wertevertrag und `/api/state` sind Fahrplan-Schritt 5 und stehen noch
-aus.
+Lokal: `npm run db:local`, dann `npm run dev`. Der lokale Stand liegt im
+temporären Verzeichnis, nicht im Repo — siehe docs/HERKUNFT.md.
 
 ## Konformität
 

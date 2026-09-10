@@ -82,7 +82,7 @@ code{font-size:.92em}
 .top .mark .day{font-family:Karla,sans-serif;font-size:12px;font-weight:700;color:var(--muted);
   letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
 .top .mark .day:empty{display:none}
-.top .flame{animation:auftauchen .4s ease-out;
+.top .flame{
   display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;
   color:var(--flame);font-variant-numeric:tabular-nums;
   padding:5px 11px;border-radius:999px;background:color-mix(in oklab,var(--flame) 12%,transparent);
@@ -116,10 +116,20 @@ code{font-size:.92em}
 .hero .sub{font-size:13.5px;line-height:1.4;color:var(--muted);display:flex;flex-wrap:wrap;column-gap:14px;row-gap:3px}
 .hero .sub > span:first-child{text-wrap:pretty}
 .hero .sub .sieben{white-space:nowrap}
-.hero .chain{grid-column:1 / -1;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;gap:1.1%}
-.hero .dot{flex:1 1 0;min-width:0;max-width:9px;aspect-ratio:1;border-radius:50%;
-  background:var(--surface-2);border:1.5px solid transparent}
-.hero .dot.heute{border-color:var(--muted)}
+/* Die Kette steht unter dem Satz, nicht verloren in der Ecke unter der Zahl.
+   Die Punktgröße setzt held.js je nach Länge (--punkt): ein einzelner Tag ist
+   eine klare Marke mit Häkchen, 34 Tage sind feine Perlen über die ganze
+   Breite. */
+.hero .chain{grid-column:2;display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
+.hero .chain.lang{grid-column:1 / -1;gap:4px;gap:1.1%}
+.hero .dot{
+  flex:0 0 var(--punkt,10px);width:var(--punkt,10px);aspect-ratio:1;border-radius:50%;
+  background:var(--surface-2);border:1.5px solid transparent;
+  display:grid;place-items:center;
+}
+.hero .chain.lang .dot{flex:1 1 0;min-width:0;max-width:var(--punkt,10px);width:auto}
+.hero .dot svg{width:62%;height:62%;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.hero .dot.heute:not(.voll){border:1.5px dashed var(--muted);background:transparent}
 
 /* Die Einrichtung wohnt in derselben Karte. Keine zweite Oberfläche, nur
    eine Zeile zum Tippen und später ein Knopf. */
@@ -158,7 +168,23 @@ code{font-size:.92em}
 @keyframes pling{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.5);opacity:1}100%{transform:scale(1)}}
 @keyframes zahl{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-/* Neu anfangen wohnt hinter dem eigenen Kreis. */
+/* Gemeinsam: ein Kreis je Person, voll wer heute dabei war. Unter einer
+   feinen Linie, damit es zur Karte gehört und doch ein eigener Gedanke ist. */
+.hero .gemeinsam{
+  grid-column:1 / -1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  border-top:1px solid var(--line);padding-top:12px;margin-top:2px;
+}
+.hero .leute{display:flex}
+.hero .kopf{
+  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  font-size:10.5px;font-weight:700;background:var(--surface);
+  box-shadow:inset 0 0 0 1.5px currentColor, 0 0 0 2px var(--surface);
+}
+.hero .kopf + .kopf{margin-left:-5px}
+.hero .kopf.dabei{-webkit-text-fill-color:#fff;color:#fff}
+.hero .gtext{font-size:13px;color:var(--muted)}
+
+/* Abmelden wohnt hinter dem eigenen Kreis. */
 .neu-anfangen{
   font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;
   background:var(--surface-2);color:var(--muted);animation:auftauchen .2s ease-out;

@@ -2,116 +2,174 @@
    Das Schaufenster — BELEGUNG, kein Kerninhalt.
 
    Eine Wirtsanwendung nach dem Vorbild der Vier-Wochen-Kur, die mit dem
-   Kern mitwächst. Im Moment ist das: ein Kopf und eine Heldenkarte. Wer
-   neu ist, wird in der Karte eingerichtet; danach zeigt sie den Lauf.
+   Kern mitwächst. Im Moment ist das: ein Kopf und eine Heldenkarte, auf
+   echten Daten aus der D1 hinter diesem Worker.
 
-   Die Zahlen sind echt — gerechnet aus dem, was gespeichert ist, mit
-   `domaene/lauf.js`, nicht ausgedacht. Gespeichert wird vorerst in diesem
-   Browser; einen Server hat der Kern noch nicht (Fahrplan-Schritt 5).
+   Wer den Link hat, ist dabei — wie in der App. Welche Person man auf
+   diesem Gerät ist, merkt sich der Browser; alles andere steht auf dem
+   Server und ist für alle gleich.
 
    Der Kern importiert von hier nichts. Diese Datei importiert ihn.
    ===================================================================== */
 
 import { heute, verschiebe, tagNummer } from "../domaene/datum.js";
-import { lauf, kette, mitUnterschrift } from "../domaene/lauf.js";
+import { lauf, kette } from "../domaene/lauf.js";
+import { personenAus, gemeinsamerLauf } from "../domaene/stand.js";
 import { einrichten, zeichneHeld } from "./held.js";
 
 window.__gestartet = true;
 
 const $ = (id) => document.getElementById(id);
-const FARBE = "#43724D";                 // die eine Person dieser Seite
-const SPEICHER = "schaufenster.kur";
+/* Die Farben der App, eine je Person, nach Reihenfolge der Anmeldung. */
+const FARBEN = ["#43724D", "#B9761A", "#8E4A63", "#3E6E86", "#7A5CA8", "#8A6D3B"];
+const ICH = "schaufenster.ich";
+/* Das tägliche Minimum ist ein ganz gewöhnlicher Eintrag. Die id ist die der
+   App für Stufe 0 des Vorsatzes — "nichts muss", dabei sein genügt. Wird
+   das Commitment später als Modus wählbar, kommt es als Stufe 1 und 2 dazu;
+   dieser Eintrag bleibt, was er ist. */
+const MINIMUM = "kein-druck";
 
-/* ---- Speicher ----------------------------------------------------- */
-/* Er kann schon beim Hinsehen werfen — in einem privaten Fenster oder wenn
-   der Browser Websitedaten sperrt. Dann eben nur für diesen Besuch. */
+/* ---- Speicher für "wer bin ich" ------------------------------------ */
 function speicher() {
   try { const s = window.localStorage; s.getItem("x"); return s; } catch (e) { return null; }
 }
-function laden() {
-  try { const s = speicher(); return s ? JSON.parse(s.getItem(SPEICHER) || "null") : null; }
-  catch (e) { return null; }
-}
-function sichern(daten) {
-  try { const s = speicher(); if (s) s.setItem(SPEICHER, JSON.stringify(daten)); } catch (e) {}
+const ich = {
+  lesen() { try { return speicher() && speicher().getItem(ICH); } catch (e) { return null; } },
+  setzen(id) { try { const s = speicher(); if (s) s.setItem(ICH, id); } catch (e) {} },
+  vergessen() { try { const s = speicher(); if (s) s.removeItem(ICH); } catch (e) {} }
+};
+
+/* ---- Netz ------------------------------------------------------------ */
+/* Die Warteschlange und der richtige ETag-Poll sind Fahrplan-Schritt 5
+   (netz/). Bis dahin: holen, mit ETag nachfragen, und beim Schreiben
+   ehrlich scheitern, statt still zu verlieren. */
+let stand = null, etag = null;
+
+async function holen() {
+  const r = await fetch("/api/state", {headers: etag ? {"if-none-match": etag} : {}});
+  if (r.status === 304) return false;
+  if (!r.ok) throw Object.assign(new Error("state " + r.status), {schluessel: "netz"});
+  etag = r.headers.get("etag");
+  stand = await r.json();
+  return true;
 }
 
-/* Was die Einrichtung ergab, so abgelegt, wie D1 es ablegen würde:
-   Einstellungen mit Wert und `ab`, dazu ein Log je Tag. */
-function ablegen(ergebnis) {
-  const daten = {person: ergebnis.person, einstellungen: {}, log: {}};
-  for (const e of ergebnis.einstellungen) daten.einstellungen[e.schluessel] = {wert: e.wert, ab: e.ab};
-  sichern(daten);
-  return daten;
+async function schicken(pfad, body) {
+  let r;
+  try {
+    r = await fetch(pfad, {method: "POST", headers: {"content-type": "application/json"},
+                           body: JSON.stringify(body)});
+  } catch (e) { throw Object.assign(new Error("netz"), {schluessel: "netz"}); }
+  const antwort = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(antwort.fehler || "netz"), {schluessel: antwort.fehler || "netz"});
+  return antwort;
 }
 
-/* ---- Was die Karte zeigt ------------------------------------------ */
-function zahlen(daten, frisch) {
-  const t = heute();
-  const pledge = daten.einstellungen.pledge;
-  /* Dabei ist, wer an dem Tag etwas im Log hat — und der Tag der
-     Unterschrift zählt immer. Die Regel steht im Kern, nicht hier. */
-  const dabei = mitUnterschrift((tag) => !!daten.log[tag], pledge && pledge.ab);
-  return {
-    lauf: lauf(dabei, t),
-    tagNr: tagNummer(daten.einstellungen.start.wert, t),
-    heuteDabei: dabei(t),
-    gesternLeer: !dabei(verschiebe(t, -1)),
-    kette: kette(dabei, t),
-    farbe: FARBE,
-    frisch
-  };
-}
-
-function initialen(name) {
+/* ---- Was die Karte zeigt ------------------------------------------- */
+function kurz(name) {
   const t = name.trim().split(/\s+/);
   return (t[0][0] + (t[1] ? t[1][0] : "")).toUpperCase();
 }
 
-function kopf(daten, z) {
+function zahlen(meineId, frisch) {
+  const t = heute();
+  const personen = personenAus(stand);
+  const farbeVon = (id) => FARBEN[Math.max(0, stand.people.findIndex((p) => p.id === id)) % FARBEN.length];
+  const ich_ = personen.find((p) => p.id === meineId);
+  const start = stand.settings[meineId] && stand.settings[meineId].start;
+  return {
+    lauf: lauf(ich_.dabei, t),
+    tagNr: tagNummer((start && start.wert) || ich_.seit || t, t),
+    heuteDabei: ich_.dabei(t),
+    gesternLeer: !ich_.dabei(verschiebe(t, -1)),
+    kette: kette(ich_.dabei, t),
+    farbe: farbeVon(meineId),
+    frisch,
+    gemeinsam: {
+      lauf: gemeinsamerLauf(personen, t),
+      /* Man selbst zuerst, dann die anderen in der Reihenfolge der Anmeldung. */
+      leute: personen
+        .map((p) => ({name: p.name, kurz: kurz(p.name), farbe: farbeVon(p.id),
+                      dabei: p.dabei(t), ich: p.id === meineId}))
+        .sort((a, b) => b.ich - a.ich)
+    },
+    dabeiSein: () => dabeiSein(meineId)
+  };
+}
+
+function zeichnen(meineId, frisch) {
+  const z = zahlen(meineId, frisch);
+  zeichneHeld($("hero"), z);
+  return z;
+}
+
+/* Der Kopf: welcher Tag, und wer man ist. Die Flamme kommt später. */
+function kopf(meineId, z) {
   $("tag-kopf").textContent = "Tag " + z.tagNr;
-  $("flamme").hidden = !z.lauf;
-  $("flamme-n").textContent = z.lauf;
+  const p = stand.people.find((x) => x.id === meineId);
   const av = $("avatar");
   /* Der Ring nimmt die Farbe über currentColor; die Initialen stehen deshalb
      in einem eigenen Element, sonst hätten sie dieselbe Farbe wie der Grund. */
   const ini = document.createElement("span");
-  ini.textContent = initialen(daten.person.name);
+  ini.textContent = kurz(p.name);
   av.replaceChildren(ini);
-  av.style.background = FARBE;
-  av.style.color = FARBE;
-  av.setAttribute("aria-label", daten.person.name);
+  av.style.background = z.farbe;
+  av.style.color = z.farbe;
+  av.setAttribute("aria-label", p.name);
   av.hidden = false;
 }
 
-/* ---- Und los ------------------------------------------------------ */
+/* Das tägliche Ja: ein Eintrag für heute. */
+async function dabeiSein(meineId) {
+  await schicken("/api/entry", {date: heute(), person: meineId, habit: MINIMUM, value: true});
+  await holen();
+  const z = zeichnen(meineId, true);
+  kopf(meineId, z);
+}
+
+/* ---- Und los ------------------------------------------------------- */
+let meineId = null;
+
 (async function los() {
-  let daten = laden();
-  if (!daten) {
-    daten = ablegen(await einrichten($("hero")));
-    const z = zahlen(daten, true);
-    zeichneHeld($("hero"), z);
+  await holen();
+  meineId = ich.lesen();
+  if (!stand.people.some((p) => p.id === meineId)) {
+    meineId = null;
+    const {person, neu} = await einrichten($("hero"), {
+      bekannt: (name) => stand.people.find((p) => p.name.toLocaleLowerCase() === name.toLocaleLowerCase()) || null,
+      absenden: (ergebnis) => schicken("/api/einrichtung", {
+        name: ergebnis.person.name, einstellungen: ergebnis.einstellungen
+      })
+    });
+    meineId = person.id;
+    ich.setzen(meineId);
+    await holen();
+    const z = zeichnen(meineId, neu);
     /* Der Kopf kommt einen Moment später. Erst füllt sich der Punkt, dann
        steht oben, wer da ist — nacheinander, nicht alles auf einmal. */
-    setTimeout(() => kopf(daten, z), 900);
-    return;
+    setTimeout(() => kopf(meineId, z), neu ? 900 : 0);
+  } else {
+    kopf(meineId, zeichnen(meineId, false));
   }
-  const z = zahlen(daten, false);
-  zeichneHeld($("hero"), z);
-  kopf(daten, z);
+
+  /* Alle fünfzehn Sekunden nachsehen, ob jemand anderes etwas getan hat. Ein
+     304 kostet fast nichts. */
+  const nachsehen = async () => {
+    if (document.hidden || !meineId) return;
+    try { if (await holen()) kopf(meineId, zeichnen(meineId, false)); } catch (e) {}
+  };
+  setInterval(nachsehen, 15000);
+  document.addEventListener("visibilitychange", nachsehen);
 })().catch((e) => window.__fehlerZeigen && window.__fehlerZeigen(e));
 
-/* Neu anfangen versteckt sich hinter dem eigenen Kreis: einmal tippen
-   zeigt es, ein zweites Mal auf den Knopf löscht. Kein Dialog. */
+/* Abmelden versteckt sich hinter dem eigenen Kreis: einmal tippen zeigt es,
+   ein zweites Mal auf den Knopf. Die Person bleibt auf dem Server — dieses
+   Gerät vergisst nur, wer es war. */
 $("avatar").addEventListener("click", () => {
   const offen = $("neu").hidden;
   $("neu").hidden = !offen;
   $("avatar").setAttribute("aria-expanded", String(offen));
 });
-$("neu").addEventListener("click", () => {
-  try { const s = speicher(); if (s) s.removeItem(SPEICHER); } catch (e) {}
-  location.reload();
-});
+$("neu").addEventListener("click", () => { ich.vergessen(); location.reload(); });
 
-/* Der Kopf bekommt beim Scrollen eine Linie, wie in der App. */
 addEventListener("scroll", () => $("top").classList.toggle("stuck", scrollY > 4), {passive: true});

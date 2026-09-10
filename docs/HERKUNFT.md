@@ -24,15 +24,34 @@ Fahrplan-Schritt 4 ist damit **nicht** erledigt. `einrichtung.js` gibt die
 `ab`-Werte heute selbst aus, statt sich auf eine Einstellungsmechanik zu
 stützen, die es noch nicht gibt; das gehört zusammengeführt, sobald sie da ist.
 
-**Der Worker steht vor seinem Fahrplan-Schritt.** `server/worker.js` und
-`wrangler.jsonc` sind auf ausdrücklichen Wunsch vorgezogen worden, damit
-`kur-core` in seiner jetzigen Form ausgeliefert ist — Fahrplan-Schritt 5 ist
-damit **nicht** erledigt. Der Worker liefert Dateien aus und beantwortet
-`/gesundheit`, sonst nichts. Schema, Wertevertrag, `/api/state`, ETag-Poll und
-Warteschlange fehlen vollständig, ebenso jede D1-Bindung. Wer ihn für mehr
-hält, als er ist, baut auf einer Attrappe.
+**`netz/` fehlt.** Der Server steht, der Client dazu nicht: das Schaufenster
+holt `/api/state` selbst, fragt alle fünfzehn Sekunden mit ETag nach und
+scheitert beim Schreiben laut statt still. Die Warteschlange der App, die
+Einträge ohne Netz aufhebt und später nachreicht, gibt es im Kern noch nicht.
 
-**Das Schaufenster ist Belegung im Kern-Repo.** `schaufenster/` und
+**Das ganze Repo ist das Asset-Verzeichnis — und das beißt sich mit
+`wrangler dev`.** Die lokale D1 schreibt nach `.wrangler/state`, der
+Dateiwächter sieht das als Änderung an den Assets und lädt neu, endlos;
+`.assetsignore` hilft dagegen nicht, `node_modules/` auch nicht. Die Skripte
+legen den lokalen Stand deshalb ins temporäre Verzeichnis. Die eigentliche
+Lösung wäre ein eigenes Verzeichnis für das, was ausgeliefert wird — dann
+stimmen aber die Pfade der Module nicht mehr mit denen im Repo überein, und
+das war der Grund, es so zu machen.
+
+**Was „dabei" heißt, ist im Kern bewusst grob.** `stand.js` zählt jeden
+Eintrag. Die App zählte nur Tageshabits. Eine App, die mehr unterscheidet,
+reicht `zaehlt()` hinein; eine Voreinstellung, die zum Wertevertrag passt,
+fehlt noch.
+
+**Das tägliche Minimum steht auf `kein-druck`.** „Dabei sein. Bereitschaft
+genügt." ist im Schaufenster ein ganz gewöhnlicher Eintrag mit der id, die
+die App für Stufe 0 des Vorsatzes benutzt („nichts muss"). Die Überlegung:
+wird das Commitment später als Modus wählbar, ist es Stufe 1 und 2, und
+dieser Eintrag bleibt, was er ist. Das ist eine Entscheidung über einen
+Datenschlüssel und damit schwer rückgängig zu machen, sobald echte Tage
+darauf stehen — also früh prüfen.
+
+**Das Schaufenster ist Belegung im Kern-Repo.****Das Schaufenster ist Belegung im Kern-Repo.** `schaufenster/` und
 `index.html` sind eine kleine Wirtsanwendung: Texte, Farben, Kleinigkeiten,
 Effekte. Sie gehören der Sache nach in eine App, liegen aber hier, weil der
 Kern sonst keine laufende Instanz hätte. Dasselbe Problem wie bei
@@ -106,6 +125,32 @@ dieses einen Tieres aus. Ein ruhigeres Tier bräuchte andere. Nicht dringend,
 aber es ist Belegung, die als Mechanik verkleidet ist.
 
 ## Erledigt
+
+### `server/` — Schema und API
+
+Aus `schema.sql` und `src/worker.js` der App: dieselben Tabellen, dieselben
+Endpunkte, derselbe Wertevertrag. Geprüft gegen echtes SQLite (`node:sqlite`)
+mit dem echten Schema, damit eindeutige Namen und die Obergrenze als das
+geprüft werden, was sie sind: Constraints der Datenbank.
+
+Anders als in der App:
+
+- **Fehler sind Schlüssel.** `{fehler: "name-vergeben"}` statt „Den Namen
+  gibt es schon" — dieselben Schlüssel, die `einrichtung.js` benutzt.
+- **`/api/einrichtung`** legt Person und Einstellungen in einem Batch an.
+  Die App brauchte dafür zwei Aufrufe; ging der zweite verloren, gab es eine
+  Person, die nie unterschrieben hat.
+- **Ein Ort ist ein erlaubter Wert** (`{lat, lon}`, auf drei Stellen
+  gerundet). Die App brauchte keinen, ihr Ort war fest eingebaut.
+- Die einmalige Migration alter Einstellungen aus dem Log fehlt im Schema —
+  sie war Geschichte der App, nicht Teil des Schemas.
+
+### `domaene/stand.js` — Personen und gemeinsam
+
+Aus `dabei()`, `activePeople()`, `teamDay()` und `teamStreak()`. Der
+gemeinsame Lauf verzeiht keinen Leertag, der eigene schon — so hält es die
+App. Wer später dazukommt, macht die Tage davor nicht nachträglich
+unvollständig.
 
 ### `domaene/datum.js` und `domaene/lauf.js` — Tag, Lauf, Kette
 

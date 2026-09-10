@@ -16,8 +16,10 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "dev": "wrangler dev --persist-to \"${TMPDIR:-/tmp}/kur-core-lokal\"",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 execute kur-core --local --persist-to \"${TMPDIR:-/tmp}/kur-core-lokal\" --file=server/schema.sql",
+    "db:remote": "wrangler d1 execute kur-core --remote --file=server/schema.sql"
   },
   "devDependencies": {
     "wrangler": "^4.127.1"

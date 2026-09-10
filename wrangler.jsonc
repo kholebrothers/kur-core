@@ -10,6 +10,14 @@
     "directory": ".",
     "binding": "ASSETS"
   },
+  // Personen, Tage und Einstellungen. Schema: server/schema.sql.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kur-core",
+      "database_id": "1e680eb4-7020-449b-80e6-564a9e3165c2"
+    }
+  ],
   "observability": {
     "enabled": true
   }

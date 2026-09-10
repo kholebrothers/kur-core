@@ -36,10 +36,13 @@ die Tests mit um — sie sind der Beweis, den der Kern selbst führt.
 4. **`domaene/`** — Datum, Zustand, Lauf, Einstellungen, Vorsatz, Sonne.
    Reine Funktionen, kein DOM, kein `fetch`. *Angefangen:* `datum.js`
    (lokal, nicht UTC), `lauf.js` (Lauf, Kette auf der Fibonacci-Leiter, die
-   Anmeldung zählt) und `einrichtung.js` (Name, dann das erste Commitment).
-   Zustand, Einstellungen mit `ab`-Semantik und Sonne stehen aus.
+   Anmeldung zählt), `stand.js` (Personen, dabei, gemeinsam) und
+   `einrichtung.js` (Name, dann das erste Commitment). Einstellungen mit
+   `ab`-Semantik und Sonne stehen aus.
 5. **`netz/`** und **`server/`** — Warteschlange, ETag-Poll; Worker, Schema,
-   Wertevertrag.
+   Wertevertrag. *Angefangen:* `server/` steht — Schema, `/api/state` mit
+   ETag, Einträge, Einstellungen und `/api/einrichtung`, auf einer eigenen
+   D1. `netz/` fehlt: das Schaufenster fragt vorerst selbst nach.
 6. **`anzeige/`** und **`fest/`** — der größte Schritt, deshalb zuletzt.
    Hier entstehen die `data-katze`-Stempel als Pflicht des Renderers.
 7. **`pwa/`** — Service Worker, Manifest, Icon-Bau.

@@ -1,14 +1,13 @@
 /* =====================================================================
    Der Worker
 
-   Vorläufig tut er genau eine Sache: er liefert das Repo als statische
-   Dateien aus, unverändert, mit den richtigen Kopfzeilen. Kein Bundler,
-   kein Build-Schritt — was hier ankommt, ist Zeile für Zeile das, was im
-   Git steht.
+   Dateien liefert die Asset-Schicht von selbst aus; der Worker bekommt nur,
+   was darunter nicht passt. Das sind /api/* und /gesundheit.
 
-   Was hier später hingehört — Schema, Wertevertrag, /api/state, ETag —
-   ist Fahrplan-Schritt 5 und steht noch aus.
+   Kein Bundler: wrangler löst den einen relativen Import auf, sonst nichts.
    ===================================================================== */
+
+import { beantworte } from "./api.js";
 
 export default {
   async fetch(anfrage, umgebung) {
@@ -18,15 +17,15 @@ export default {
     if (pfad === "/gesundheit") {
       return Response.json({
         paket: "@kur/core",
-        stand: "begleiter",
-        module: ["begleiter/bild.js", "begleiter/welt.js", "begleiter/begleiter.js"],
+        stand: "begleiter, domaene (teilweise), server",
+        datenbank: !!umgebung.DB,
         hinweis: "Kein Bundler, kein Build-Schritt. Der Quelltext ist die Auslieferung."
       });
     }
 
-    /* Hier stand einmal eigene Cache-Kopfzeilen-Logik. Sie lief nie: jede
-       Anfrage, zu der es eine Datei gibt, beantwortet die Asset-Schicht,
-       bevor der Worker gefragt wird. Er sieht nur, was sonst 404 wäre. */
+    const antwort = await beantworte(anfrage, umgebung.DB);
+    if (antwort) return antwort;
+
     return umgebung.ASSETS.fetch(anfrage);
   }
 };
