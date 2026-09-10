@@ -66,8 +66,15 @@ test("Die Beine hängen an theta, das die Welt Bild für Bild hochzählt", () =>
   });
   W.messen();
   W.manuell(true); W.setzen(150, 300); W.manuell(false);
-  W.streunen();
-  const gehen = laufen(W, 400).filter((b) => b.pose === "walk");
+  /* Was er beim Streunen tut, würfelt die Welt — gehen, springen, eine
+     Wand hoch. Hier geht es nur ums Gehen, also darf er ein paarmal
+     losziehen. Mit einem einzigen Wurf war der Test etwa jedes dreißigste
+     Mal rot, ohne dass am Beintakt etwas falsch war. */
+  let gehen = [];
+  for (let versuch = 0; versuch < 5 && gehen.length <= 10; versuch++) {
+    W.streunen();
+    gehen = gehen.concat(laufen(W, 400).filter((b) => b.pose === "walk"));
+  }
   assert.ok(gehen.length > 10, "er geht überhaupt");
   assert.notStrictEqual(gehen[0].theta, gehen[gehen.length - 1].theta,
     "die Welt zählt den Beintakt hoch");
