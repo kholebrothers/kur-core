@@ -1,5 +1,11 @@
 # Fahrplan
 
+**Vorgezogen am 10.09.2026:** Der gemeinsame Hero ist als eigenständige
+DOM-Komponente in `anzeige/hero.js` umgesetzt, mit einer Beispielansicht in
+`beispiele/hero.html`. Er nimmt Inhalte und Daten entgegen; die nachfolgende
+Extraktion der Mechanik und die Integration in eine vollständige App bleiben
+offen. Dafür wurde `lifetracker` nicht verändert.
+
 Der Kern wird aus `lifetracker` herausgelöst. Reihenfolge ist hier kein Stil,
 sondern Notwendigkeit: solange `public/app.js` eine IIFE mit 3577 Zeilen und
 null Exporten ist, gibt es nichts zu extrahieren.

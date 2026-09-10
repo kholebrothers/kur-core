@@ -1,0 +1,950 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="fonts.css"><style>/* =====================================================================
+   Vier-Wochen-Kur — Oberfläche
+   Mobil zuerst gebaut: Daumenwege kurz, Trefferflächen groß, alles
+   Wichtige über dem Falz. Der Rest skaliert nach oben.
+   ===================================================================== */
+
+*,*::before,*::after{box-sizing:border-box}
+
+:root{
+  /* Grundtöne: warmes Bein-Weiß, Tinte mit einem Rest Grün */
+  --bg:#F4F5F0; --bg-2:#EAECE3;
+  --surface:#FDFDFA; --surface-2:#EDEFE7; --surface-3:#E3E6DA;
+  --ink:#191C16; --muted:#6B6F63; --line:#DDE0D4;
+
+  /* Akzente: Eigelb führt, Salbei bestätigt, Beere verbietet, Flamme feiert */
+  --yolk:#B9761A; --yolk-soft:#F5E7CC;
+  --sage:#43724D; --sage-soft:#DCE8DC;
+  --berry:#8E4A63;
+  --blush:#DE8AA2;              /* Naeschen, Ohrinneres, Wangen der Katze */
+
+  /* Die Katze ist ein Pixelbild aus vier Toenen. Weil sie aus Tinte und
+     Flaeche gemischt sind, drehen sie im dunklen Modus von allein mit:
+     helle Kontur auf dunklerem Fell statt umgekehrt. */
+  --cat-o:var(--ink);
+  --cat-k:var(--ink);
+  --cat-s:color-mix(in oklab, var(--ink) 62%, var(--surface));
+  --cat-f:color-mix(in oklab, var(--ink) 34%, var(--surface));
+  --cat-b:var(--blush);
+  --cat-c:var(--yolk);          /* Halsband und Anhaenger, ab Kurstufe 1 */
+  --cat-c2:color-mix(in oklab, var(--yolk) 64%, var(--ink));  /* dessen Schattenseite */
+  --flame:#D2542A;
+
+  --r-sm:10px; --r:16px; --r-lg:22px;
+  --shadow:0 1px 2px rgba(25,28,22,.05), 0 10px 28px -16px rgba(25,28,22,.28);
+  --shadow-lift:0 2px 6px rgba(25,28,22,.08), 0 18px 40px -20px rgba(25,28,22,.4);
+  --tap:52px;
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101208; --bg-2:#171A10;
+    --surface:#1A1E14; --surface-2:#232819; --surface-3:#2C3222;
+    --ink:#EBEDE0; --muted:#979C88; --line:#2E3427;
+    --yolk:#E9A63F; --yolk-soft:#3B3018;
+    --sage:#7FB58A; --sage-soft:#22301F;
+    --berry:#D68CA6;
+    --blush:#F0A8BE;
+    --flame:#FF7A45;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 12px 30px -18px rgba(0,0,0,.9);
+    --shadow-lift:0 2px 8px rgba(0,0,0,.6), 0 20px 44px -22px rgba(0,0,0,1);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101208; --bg-2:#171A10;
+  --surface:#1A1E14; --surface-2:#232819; --surface-3:#2C3222;
+  --ink:#EBEDE0; --muted:#979C88; --line:#2E3427;
+  --yolk:#E9A63F; --yolk-soft:#3B3018;
+  --sage:#7FB58A; --sage-soft:#22301F;
+  --berry:#D68CA6;
+  --blush:#F0A8BE;
+  --flame:#FF7A45;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 12px 30px -18px rgba(0,0,0,.9);
+  --shadow-lift:0 2px 8px rgba(0,0,0,.6), 0 20px 44px -22px rgba(0,0,0,1);
+}
+
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Karla,"Helvetica Neue",Arial,sans-serif;
+  font-size:16.5px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:contain;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2.5px solid var(--yolk);outline-offset:2px;border-radius:8px}
+
+.wrap{
+  max-width:640px;margin:0 auto;
+  padding:12px 14px calc(48px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:20px;
+}
+
+/* ---------------------------------------------------------------
+   Kopf — klebt oben, schrumpft beim Scrollen nicht weg
+   --------------------------------------------------------------- */
+.top{
+  position:sticky;top:0;z-index:20;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:color-mix(in oklab, var(--bg) 88%, transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid transparent;
+  transition:border-color .2s ease;
+}
+.top-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.top.stuck{border-bottom-color:var(--line)}
+.top .mark{
+  font-family:Fraunces,Georgia,serif;font-weight:600;font-size:19px;letter-spacing:-.01em;
+  display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;
+}
+.top .mark .day{font-family:Karla,sans-serif;font-size:12px;font-weight:700;color:var(--muted);
+  letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.top .flame{
+  display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;
+  color:var(--flame);font-variant-numeric:tabular-nums;
+  padding:5px 11px;border-radius:999px;background:color-mix(in oklab,var(--flame) 12%,transparent);
+}
+.top .flame svg{width:15px;height:15px}
+.avatar{
+  width:38px;height:38px;border-radius:50%;flex:0 0 auto;
+  display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;
+  box-shadow:0 0 0 2px var(--bg), 0 0 0 3.5px currentColor;
+}
+
+/* ---------------------------------------------------------------
+   Personenwahl (Blatt von unten)
+   --------------------------------------------------------------- */
+.sheet-bg{
+  position:fixed;inset:0;z-index:46;background:rgba(12,14,10,.45);
+  backdrop-filter:blur(2px);animation:fade .18s ease;
+}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:47;
+  background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;
+  padding:20px 18px calc(24px + env(safe-area-inset-bottom));
+  box-shadow:var(--shadow-lift);
+  display:flex;flex-direction:column;gap:14px;
+  animation:rise .26s cubic-bezier(.2,.9,.3,1);
+  max-width:640px;margin:0 auto;
+  /* Kein Blatt waechst oben aus dem Bild. Der Rueckmeldebogen hat vier
+     Felder, der Auswahlbogen dreissig Kleinigkeiten — beide waren laenger
+     als ein Handy hoch ist, und die Ueberschrift stand dann ausserhalb. */
+  max-height:88vh;overflow-y:auto;
+}
+/* Der Abschlussknopf klebt dabei unten fest, statt am Ende des Scrollwegs zu
+   stehen: wer gerade vier Antworten getippt hat, soll nicht noch suchen
+   muessen, wo sie hingehen. */
+.sheet .min-done{position:sticky;bottom:0}
+.sheet::after{
+  content:"";position:sticky;bottom:0;display:block;height:0;
+  box-shadow:0 -14px 18px -6px var(--surface);
+}
+.sheet h2{font-family:Fraunces,Georgia,serif;font-size:21px;margin:0;font-weight:600}
+.sheet .who-list{display:flex;flex-direction:column;gap:8px}
+.who-btn{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--r);
+  border:1.5px solid var(--line);min-height:var(--tap);text-align:left;
+}
+.who-btn[aria-pressed="true"]{border-color:currentColor;background:var(--surface-2)}
+.who-btn .nm{flex:1;font-weight:500;color:var(--ink)}
+.who-btn .tick{opacity:0;font-size:18px}
+.who-btn[aria-pressed="true"] .tick{opacity:1}
+.who-add{border:1.5px dashed var(--line);border-radius:var(--r);padding:13px;
+  color:var(--muted);min-height:var(--tap);font-weight:500}
+@keyframes rise{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ---------------------------------------------------------------
+   Heldenkarte: Ring, Streak, Team
+   --------------------------------------------------------------- */
+/* Zahl und Text nebeneinander, die Kette darunter über die ganze Karte —
+   deshalb Raster und nicht Flex. Die Kette darf nicht in die Textspalte:
+   34 Punkte passen dort auf keinem Handy in eine Zeile. */
+.hero{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow);padding:18px;
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+  column-gap:16px;row-gap:12px;
+  position:relative;overflow:hidden;
+}
+/* Nicht wie viel heute steht, sondern wie viele Tage am Stück. */
+.hero .streak{
+  width:76px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:var(--muted);
+}
+.hero .streak .n{
+  font-family:Fraunces,Georgia,serif;font-size:38px;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums;color:var(--line);
+}
+.hero .streak.an .n{color:var(--flame)}
+.hero .streak .u{font-size:10.5px;line-height:1.2;text-align:center;letter-spacing:.03em}
+
+/* Die Tage des laufenden Laufs: dabei oder nicht. Heute steht links, die
+   Kette läuft von dort in die Vergangenheit.
+
+   Sie bricht nie um. Statt in eine zerrupfte zweite Zeile zu fallen, wenn der
+   Lauf auf die nächste Leitersprosse rückt, schrumpfen die Punkte mit: sie
+   teilen sich die Breite (flex:1 1 0) und der Abstand ist ein Anteil davon,
+   nicht ein fester Wert — sonst fräßen bei 34 Punkten die Lücken die Punkte
+   auf. Nach oben sind sie bei 9px gedeckelt, damit eine kurze Kette nicht zu
+   Klötzen aufgeblasen wird; sie bleibt dann links stehen und wächst mit dem
+   Lauf nach rechts. */
+.hero .chain{
+  grid-column:1 / -1;
+  display:flex;flex-wrap:nowrap;align-items:center;
+  gap:4px;gap:1.1%;
+}
+.hero .dot{
+  flex:1 1 0;min-width:0;max-width:9px;aspect-ratio:1;
+  border-radius:50%;background:var(--surface-2);
+  border:1.5px solid transparent;
+}
+.hero .dot.heute{border-color:var(--muted)}
+.hero .txt{min-width:0;display:flex;flex-direction:column;gap:3px}
+.hero .line{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:600;
+  line-height:1.15;text-wrap:balance}
+/* Die beiden Angaben trennt der Abstand, kein Zeichen. Beim Umbruch stehen
+   sie deshalb einfach untereinander, statt einen Trennpunkt als Rest am
+   Zeilenende zurückzulassen.
+
+   Zusammenhalten muss nur die Zählung („14 von 21 Tagen"). Der Satz davor
+   ist mitunter lang und muss selbst umbrechen dürfen — mit nowrap auf beiden
+   schob er die Spalte über die Karte hinaus, und der Rand schnitt ihn ab. */
+.hero .sub{
+  font-size:13.5px;line-height:1.4;color:var(--muted);
+  display:flex;flex-wrap:wrap;column-gap:14px;row-gap:3px;
+}
+.hero .sub > span:first-child{text-wrap:pretty}
+.hero .sub .sieben{white-space:nowrap}
+.hero .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.hero .chip-s{
+  font-size:12px;padding:4px 9px;border-radius:999px;background:var(--surface-2);
+  color:var(--muted);display:flex;align-items:center;gap:4px;
+}
+.hero .chip-s b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hero.blitz::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 22% 50%, color-mix(in oklab,var(--sage) 35%,transparent), transparent 62%);
+  animation:blitz .7s ease-out forwards;
+}
+@keyframes blitz{from{opacity:.9}to{opacity:0}}
+
+/* ---------------------------------------------------------------
+   Der Vorsatz
+
+   Eine Karte, drei Stufen. Die Farbe folgt der Stufe: Stufe 0 ist
+   beerenfarben — "nichts muss" ist das Herz dieser App, nicht ihre
+   Vorstufe. Ab Stufe 1 wird es salbeigruen, die Farbe der gesetzten
+   Haken. Gesteuert wird das ueber eine einzige Variable, damit die
+   Regeln darunter von der Stufe nichts wissen muessen.
+   --------------------------------------------------------------- */
+.vorsatz{
+  --v:var(--sage);
+  border:1.5px solid color-mix(in oklab,var(--v) 45%,var(--line));
+  background:color-mix(in oklab,var(--v) 8%,var(--surface));
+  border-radius:var(--r-lg);padding:14px 17px 12px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.vorsatz.stufe-0{--v:var(--berry)}
+.v-eyebrow{
+  display:flex;align-items:center;gap:8px;
+  font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--v);font-weight:700;
+}
+.v-von{
+  margin-left:auto;letter-spacing:.04em;font-variant-numeric:tabular-nums;
+  color:var(--muted);font-weight:600;
+}
+
+/* Stufe 0: derselbe Eintrag wie eh und je (id "kein-druck"), nur ohne
+   eigene Karte drumherum. */
+.v-nichts{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  min-height:var(--tap);background:none;border:0;margin:0;padding:2px 0 4px;
+  font:inherit;color:inherit;cursor:pointer;
+}
+.v-nichts .t{
+  flex:1;min-width:0;font-family:Fraunces,Georgia,serif;font-size:17px;
+  font-weight:600;line-height:1.25;text-wrap:balance;
+}
+.v-nichts .check{border-color:color-mix(in oklab,var(--v) 50%,var(--line))}
+.v-nichts.done .check{background:var(--v);border-color:var(--v)}
+.v-nichts.done .t{opacity:.6}
+
+.v-name{
+  font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:600;
+  line-height:1.25;text-wrap:balance;
+}
+.v-plan,.v-anlauf{font-size:13px;line-height:1.45;color:var(--v);font-style:italic}
+.v-anlauf{
+  border-left:2px solid color-mix(in oklab,var(--v) 40%,var(--line));
+  padding-left:10px;
+}
+.v-sub{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.v-frag{
+  font-size:13px;line-height:1.5;color:var(--muted);
+  border-top:1px dashed var(--line);padding-top:9px;
+}
+.v-frag b{color:var(--ink)}
+.v-notiz{
+  font-size:13.5px;line-height:1.5;background:var(--surface-2);
+  border-radius:var(--r-sm);padding:9px 11px;
+}
+/* Die Zeile ist dieselbe wie ueberall — nur ohne Kartenrand und ohne die
+   seitliche Polsterung, die hier die Karte schon mitbringt. */
+.vorsatz .row{border-top:0;padding-left:0;padding-right:0}
+.v-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.v-go{
+  background:var(--ink);color:var(--bg);border-radius:11px;
+  padding:10px 15px;font-size:14px;font-weight:700;
+}
+.v-go.mehr{background:var(--sage)}
+.v-lnk{
+  background:none;border:0;padding:8px 2px;font:inherit;font-size:12.5px;
+  color:var(--muted);text-decoration:underline;text-underline-offset:3px;
+  cursor:pointer;
+}
+
+/* Der Waehler. Er steht immer da, in jeder Tageszeit — deshalb muss er
+   leise sein: eine Zeile Kleingedrucktes, kein Aufruf. */
+.v-wahl{
+  display:flex;gap:4px;margin-top:2px;padding-top:9px;
+  border-top:1px solid color-mix(in oklab,var(--v) 22%,var(--line));
+}
+.v-stufe{
+  flex:1;border:0;background:none;border-radius:9px;padding:7px 6px;
+  font:inherit;font-size:12px;font-weight:600;color:var(--muted);
+  cursor:pointer;line-height:1.2;
+}
+.v-stufe:hover{background:color-mix(in oklab,var(--v) 10%,transparent)}
+.v-stufe.on{background:var(--v);color:var(--surface);font-weight:700}
+.v-stufe.zu{opacity:.5}
+.v-stufe.zu .schloss{font-size:10px}
+
+/* Zwei kleine Schalterreihen im Bogen: ab wann, und wie lang. */
+.v-seg{display:flex;gap:6px;flex-wrap:wrap}
+.v-segb{
+  border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;
+  font:inherit;font-size:13.5px;background:var(--surface);cursor:pointer;
+}
+.v-segb.on{
+  border-color:var(--sage);background:color-mix(in oklab,var(--sage) 16%,var(--surface));
+  font-weight:700;
+}
+
+.v-feld{display:flex;flex-direction:column;gap:5px}
+.v-feld > span{font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.35}
+.v-feld textarea,.rucksheet textarea{
+  width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);
+  padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);resize:none;
+}
+.v-feld textarea:focus-visible{border-color:var(--sage);outline:none}
+
+/* ---------------------------------------------------------------
+   Gruppen & Zeilen
+   --------------------------------------------------------------- */
+.group{display:flex;flex-direction:column}
+.group > h2{
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  font-weight:700;margin:0 0 8px 4px;display:flex;align-items:center;gap:8px;
+}
+.group > h2 .of{font-variant-numeric:tabular-nums;letter-spacing:.04em;
+  color:color-mix(in oklab,var(--muted) 70%,transparent)}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+
+.row{
+  display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+  padding:11px 15px;min-height:var(--tap);border-top:1px solid var(--line);
+  position:relative;
+}
+.card > .row:first-child{border-top:0}
+/* Die Zeile ist nur noch Behaelter. Der Haken ist ein Knopf, der Plan-Griff
+   ein zweiter daneben — vorher lag ein Bedienelement im anderen. Beide erben
+   Schrift und Farbe, damit sich optisch nichts aendert. */
+.row-main{
+  flex:1;min-width:0;display:flex;align-items:center;gap:13px;
+  background:none;border:0;margin:0;padding:0;
+  font:inherit;color:inherit;text-align:left;cursor:pointer;
+}
+.row .name{flex:1;min-width:0}
+.row .name .n{display:block;line-height:1.25;transition:opacity .2s ease}
+.row .name .hint{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.row.done .name .n{opacity:.5}
+
+/* Kästchen */
+.check{
+  flex:0 0 auto;width:29px;height:29px;border-radius:9px;
+  border:2px solid var(--line);display:grid;place-items:center;
+  transition:background .16s ease,border-color .16s ease,transform .16s cubic-bezier(.2,1.6,.4,1);
+}
+.check svg{width:16px;height:16px;stroke:#fff;stroke-width:3;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .22s ease .04s}
+.row.done .check{background:var(--sage);border-color:var(--sage)}
+.row.done .check svg{stroke-dashoffset:0}
+.row.pop .check{animation:pop .42s cubic-bezier(.2,1.5,.4,1)}
+.check.ghost{border-color:transparent;pointer-events:none}
+@keyframes pop{
+  0%{transform:scale(1)} 35%{transform:scale(1.34) rotate(-7deg)}
+  60%{transform:scale(.94)} 100%{transform:scale(1)}
+}
+.row.pop{animation:rowglow .6s ease-out}
+@keyframes rowglow{
+  0%{background:color-mix(in oklab,var(--sage) 26%,transparent)}
+  100%{background:transparent}
+}
+
+/* Zähler */
+.stepper{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.pips{display:flex;gap:3px;margin-right:4px}
+.pip{width:8px;height:8px;border-radius:50%;background:var(--line);
+  transition:background .2s ease,transform .2s cubic-bezier(.2,1.6,.4,1)}
+.pip.on{background:var(--yolk);transform:scale(1.15)}
+.step{
+  width:36px;height:36px;border-radius:11px;border:1.5px solid var(--line);
+  display:grid;place-items:center;font-size:19px;line-height:1;color:var(--muted);
+}
+.step:active{background:var(--surface-2);transform:scale(.94)}
+.count{font-variant-numeric:tabular-nums;font-weight:700;min-width:30px;text-align:center;font-size:14.5px}
+.count .of{color:var(--muted);font-weight:400}
+
+/* Wiederkehrendes Ziel: n mal in einem rollenden Fenster von 3, 6 oder 9 Tagen.
+   Die Fensterlaenge steht klein hinter der Zahl — ohne sie liest sich 2/2
+   ueberall gleich, obwohl der Takt ein anderer ist. */
+.weekly{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.weekly .marks{display:flex;gap:3px}
+.weekly .mk{width:7px;height:15px;border-radius:3px;background:var(--line);
+  transition:background .2s ease}
+.weekly .mk.on{background:var(--yolk)}
+.weekly .wk{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+  display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}
+.weekly .wk .fw{font-size:9.5px;opacity:.72;white-space:nowrap;font-variant-numeric:normal}
+/* Ziel erreicht: die Zahl nimmt die Farbe der Striche an. Kein Haken, kein
+   Ausrufezeichen — die Zeile drueber sagt schon, ob heute etwas stand. */
+.weekly.voll .wk{color:var(--ink)}
+.weekly.voll .wk .fw{opacity:.55}
+
+/* ---------------------------------------------------------------
+   Selbst-Rad
+   --------------------------------------------------------------- */
+.selbst{padding:16px}
+.selbst .lead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.selbst .lead .t{font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:600}
+.selbst .lead .c{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.selbst .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{
+  padding:9px 13px;border-radius:999px;border:1.5px solid var(--line);
+  font-size:13.5px;color:var(--muted);background:var(--surface);
+  transition:transform .16s cubic-bezier(.2,1.6,.4,1),background .16s,border-color .16s,color .16s;
+}
+.chip:active{transform:scale(.95)}
+.chip.on{background:var(--yolk-soft);border-color:var(--yolk);color:var(--ink);font-weight:600}
+.chip.pop{animation:chippop .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes chippop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+/* ---------------------------------------------------------------
+   Gemeinsame Heatmap
+   --------------------------------------------------------------- */
+.heat{padding:16px;display:flex;flex-direction:column;gap:12px}
+.heat .top-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.heat .streak-big{
+  display:flex;align-items:baseline;gap:7px;
+  font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:600;line-height:1;
+  color:var(--flame);font-variant-numeric:tabular-nums;
+}
+.heat .streak-big span{font-family:Karla,sans-serif;font-size:13px;font-weight:500;color:var(--muted)}
+.heat .best{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hm-scroll{margin:0 -2px;padding:0 2px}
+/* Die Kästchen teilen sich die Breite der Karte: eine Spalte je Woche. */
+.hm-cal{--gap:3px;display:grid;grid-template-columns:auto minmax(0,1fr);
+  gap:4px 6px;width:100%}
+.hm-months{grid-column:2;display:grid;grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);font-size:10px;color:var(--muted);white-space:nowrap}
+.hm-dows{grid-column:1;min-width:20px;display:grid;
+  grid-template-rows:repeat(7,1fr);
+  font-size:10px;color:var(--muted);align-items:center}
+.hm-grid{grid-column:2;display:grid;grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(7,auto);gap:var(--gap)}
+.hm-cell{
+  width:100%;aspect-ratio:1;border-radius:3.5px;background:var(--surface-2);
+  border:1.5px solid transparent;padding:0;
+  transition:transform .18s cubic-bezier(.2,1.6,.4,1);
+}
+.hm-cell.void{background:transparent}
+.hm-cell.today{border-color:var(--ink)}
+.hm-cell.pick{border-color:var(--yolk)}
+.hm-cell:active{transform:scale(1.35)}
+.hm-cell.spark{animation:spark .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes spark{0%{transform:scale(1)}45%{transform:scale(1.5)}100%{transform:scale(1)}}
+.hm-legend{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);
+  justify-content:flex-end}
+.hm-legend .hm-cell{width:11px;height:11px;aspect-ratio:auto;flex:none}
+
+/* ---------------------------------------------------------------
+   Die anderen — eingeklappt ganz unten
+   --------------------------------------------------------------- */
+.others-box{padding:4px}
+.others-head{
+  display:flex;align-items:center;gap:10px;width:100%;padding:12px;
+  min-height:var(--tap);text-align:left;
+}
+.others-head .faces{display:flex}
+.others-head .face{
+  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  font-size:10.5px;font-weight:700;color:#fff;margin-left:-7px;
+  box-shadow:0 0 0 2px var(--surface);
+}
+.others-head .face:first-child{margin-left:0}
+.others-head .lbl{flex:1;font-size:14px;color:var(--muted)}
+.others-head .caret{color:var(--muted);transition:transform .2s ease}
+.others-head[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.others-body{padding:0 12px 12px;display:flex;flex-direction:column;gap:12px}
+.other{display:flex;flex-direction:column;gap:6px}
+.other .hd{display:flex;align-items:center;gap:8px;font-size:14px}
+.other .hd .dot{width:9px;height:9px;border-radius:50%}
+.other .hd .nm{font-weight:600}
+.other .hd .cnt{margin-left:auto;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.other .tags{display:flex;flex-wrap:wrap;gap:5px}
+.other .tag{font-size:11.5px;padding:3px 8px;border-radius:999px;
+  background:var(--surface-2);color:var(--muted)}
+.other .none{font-size:12.5px;color:var(--muted);font-style:italic}
+
+/* ---------------------------------------------------------------
+   Feuerwerk, Splash, Statusleiste
+   --------------------------------------------------------------- */
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none}
+.splash{
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  background:color-mix(in oklab,var(--bg) 92%,transparent);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  animation:fade .22s ease;padding:24px;text-align:center;
+}
+.splash .inner{display:flex;flex-direction:column;align-items:center;gap:8px;
+  animation:splashin .5s cubic-bezier(.2,1.3,.4,1)}
+.splash .flame-big{font-size:70px;line-height:1;animation:flicker 1.4s ease-in-out infinite}
+.splash .num{
+  font-family:Fraunces,Georgia,serif;font-size:60px;font-weight:600;line-height:1;
+  color:var(--flame);font-variant-numeric:tabular-nums;
+}
+.splash .cap{font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;text-wrap:balance}
+.splash .sub{color:var(--muted);font-size:14.5px;max-width:26ch;text-wrap:balance}
+.splash .go{
+  margin-top:14px;padding:13px 26px;border-radius:999px;background:var(--ink);color:var(--bg);
+  font-weight:600;min-height:var(--tap);
+}
+@keyframes splashin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes flicker{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.09) rotate(3deg)}}
+
+.bar{
+  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;
+  transform:translate(-50%,90px);padding:9px 17px;border-radius:999px;font-size:13.5px;
+  background:var(--ink);color:var(--bg);box-shadow:var(--shadow-lift);
+  white-space:nowrap;transition:transform .26s cubic-bezier(.2,.9,.3,1);
+}
+.bar.show{transform:translate(-50%,0)}
+.bar.warn{background:var(--berry);color:#fff}
+
+.loading{padding:80px 0;text-align:center;color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted);text-align:center;text-wrap:balance;padding:0 20px}
+.gate{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);
+}
+.gate h2{font-family:Fraunces,Georgia,serif;font-size:22px;margin:0;font-weight:600}
+.gate p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* ---------------------------------------------------------------
+   Größere Schirme
+   --------------------------------------------------------------- */
+@media (min-width:600px){
+  body{font-size:16px}
+  .wrap{gap:24px;padding-bottom:64px}
+  .top .mark{font-size:22px}
+  .row{padding:12px 17px}
+}
+
+/* ---------------------------------------------------------------
+   Commitment: der Screen vor dem ersten Tag
+   --------------------------------------------------------------- */
+.pledge{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:26px 22px 22px;
+  display:flex;flex-direction:column;gap:16px;
+}
+.pl-eyebrow{
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--yolk);font-weight:700;
+}
+.pledge h2{
+  font-family:Fraunces,Georgia,serif;font-size:27px;line-height:1.15;
+  font-weight:600;margin:0;
+}
+.pl-lead{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+.pl-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:11px}
+.pl-list li{
+  font-size:14.5px;line-height:1.5;color:var(--muted);
+  padding-left:18px;position:relative;
+}
+.pl-list li::before{
+  content:"";position:absolute;left:0;top:8px;
+  width:7px;height:7px;border-radius:50%;background:var(--yolk);
+}
+.pl-list b{color:var(--ink);font-weight:700}
+
+.pl-vow{
+  background:var(--surface-2);border-radius:14px;padding:18px 18px 14px;
+  display:flex;flex-direction:column;gap:16px;
+}
+.pl-vow p{
+  margin:0;font-family:Fraunces,Georgia,serif;font-size:16.5px;line-height:1.5;
+}
+.pl-sign{display:block;position:relative;padding-top:4px}
+.pl-sign input{
+  width:100%;border:0;background:none;padding:0 2px 6px;
+  font-family:Fraunces,Georgia,serif;font-style:italic;font-size:23px;
+  color:var(--ink);
+}
+.pl-sign input::placeholder{color:var(--line)}
+.pl-sign input:focus{outline:0}
+.pl-line{display:block;height:1.5px;background:var(--line);border-radius:2px}
+.pl-sign input:focus + .pl-line{background:var(--yolk)}
+.pl-hint{
+  display:block;margin-top:6px;font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);
+}
+
+.pl-go{
+  background:var(--ink);color:var(--bg);border-radius:12px;
+  padding:14px 18px;font-size:15.5px;font-weight:700;
+  transition:opacity .2s, transform .12s;
+}
+.pl-go:disabled{opacity:.32;cursor:default}
+.pl-go:not(:disabled):active{transform:scale(.98)}
+.pl-back{
+  align-self:center;font-size:13px;color:var(--muted);
+  text-decoration:underline;text-underline-offset:3px;
+}
+
+@media (min-width:600px){
+  .pledge{padding:34px 30px 26px}
+  .pledge h2{font-size:32px}
+}
+
+/* Der Abschnitt, in dem der Tag gerade steht. */
+.group.jetzt > h2{color:var(--ink)}
+.nun{
+  margin-left:8px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--bg);background:var(--flame);border-radius:999px;padding:2px 7px;font-weight:700;
+}
+.group.jetzt .card{
+  border-color:color-mix(in oklab, var(--flame) 32%, var(--line));
+  box-shadow:var(--shadow),0 0 0 3px color-mix(in oklab, var(--flame) 9%, transparent);
+}
+
+/* ---------------------------------------------------------------
+   Mein Minimum
+   --------------------------------------------------------------- */
+.minbox{overflow:hidden}
+.minbox.leer{
+  display:flex;align-items:center;gap:14px;padding:16px 17px;flex-wrap:wrap;
+  border-style:dashed;
+}
+.min-txt{flex:1;min-width:180px;display:flex;flex-direction:column;gap:3px}
+.min-txt b{font-family:Fraunces,Georgia,serif;font-size:16px;font-weight:600}
+.min-txt span{font-size:13px;color:var(--muted);line-height:1.45}
+.min-go{
+  background:var(--ink);color:var(--bg);border-radius:11px;
+  padding:10px 16px;font-size:14px;font-weight:700;
+}
+.minbox.voll{border-color:color-mix(in oklab, var(--sage) 55%, var(--line))}
+.min-edit{
+  display:block;width:100%;padding:9px 0 11px;font-size:12px;color:var(--muted);
+  border-top:1px solid var(--line);
+}
+
+.minsheet .min-lead{margin:0 0 4px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.min-list{display:flex;flex-wrap:wrap;gap:7px;max-height:52vh;overflow-y:auto;padding:2px 0}
+.min-g{
+  width:100%;margin-top:8px;font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);
+}
+.min-chip{
+  border:1.5px solid var(--line);border-radius:999px;padding:7px 13px;
+  font-size:13.5px;background:var(--surface);
+}
+.min-chip.on{border-color:var(--sage);background:color-mix(in oklab, var(--sage) 16%, var(--surface));font-weight:700}
+.min-done{
+  margin-top:14px;width:100%;background:var(--ink);color:var(--bg);
+  border-radius:12px;padding:13px;font-size:15px;font-weight:700;
+}
+
+/* ---------------------------------------------------------------
+   Wenn-dann-Pläne
+   --------------------------------------------------------------- */
+.planbtn{
+  flex:0 0 auto;width:24px;height:24px;border-radius:8px;
+  display:grid;place-items:center;color:var(--muted);font-size:13px;
+  background:none;border:0;padding:0;margin:0;font-family:inherit;cursor:pointer;
+  opacity:.45;transition:opacity .15s, background .15s;
+}
+.row:hover .planbtn,.planbtn:focus-visible{opacity:1;background:var(--surface-2)}
+.hint.plan{color:var(--sage);font-style:italic}
+.plansheet textarea{
+  width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);
+  padding:11px 13px;font:inherit;font-size:15px;color:var(--ink);resize:none;
+}
+.plansheet textarea:focus{outline:none;border-color:var(--sage)}
+.plan-btns{display:flex;gap:9px;align-items:center;margin-top:12px}
+.plan-btns .min-done{margin-top:0}
+.plan-del{
+  flex:0 0 auto;padding:13px 15px;border-radius:12px;border:1.5px solid var(--line);
+  font-size:14px;color:var(--muted);
+}
+
+/* ---------------------------------------------------------------
+   Notiz, Rückblick, Zuwinken
+   --------------------------------------------------------------- */
+.notiz{padding:12px 14px}
+.notiz textarea{
+  width:100%;border:0;background:none;padding:2px;font:inherit;font-size:15px;
+  color:var(--ink);resize:none;line-height:1.5;
+}
+.notiz textarea:focus{outline:none}
+.notiz textarea::placeholder{color:var(--muted);opacity:.65}
+.rueck{padding:14px 17px 16px;display:flex;flex-direction:column;gap:4px}
+.tr-sub.ruhig{margin-top:8px;font-style:italic;opacity:.75}
+
+/* Die Form der Woche — dieselben Balken wie bei den Naechten, nur flacher
+   und in der eigenen Farbe. */
+.wform{height:48px;margin:10px 0 4px}
+/* Ein stiller Tag ist neutral, nicht sagegruen wie die Naechte-Balken:
+   die Farbe der Woche kommt vom Menschen und steht nur an vollen Tagen. */
+.wform .tr-stab{background:var(--surface-2)}
+.wform .tr-bar.heute .tr-tag{color:var(--ink);font-weight:700}
+.tr-v small{display:block;font-family:Karla,system-ui,sans-serif;font-size:11.5px;
+  font-weight:400;color:var(--muted);text-align:right;margin-top:1px}
+.tr-zitat{margin:9px 0 2px;padding-left:11px;border-left:2px solid var(--line)}
+.tr-zitat blockquote{margin:0;font-size:14px;line-height:1.5;font-style:italic;
+  color:var(--ink)}
+.tr-zitat figcaption{margin-top:3px;font-size:12px;color:var(--muted)}
+
+.others-box .face.da{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--sage)}
+.other .cnt{margin-left:auto;font-size:12px;color:var(--muted)}
+.other .cnt.da{color:var(--sage);font-weight:700}
+.stups{
+  margin-top:9px;border:1.5px solid var(--line);border-radius:999px;
+  padding:7px 14px;font-size:13px;background:var(--surface);
+}
+.stups:disabled{opacity:.45;cursor:default}
+
+/* ---------------------------------------------------------------
+   Abschluss
+   --------------------------------------------------------------- */
+.ende{padding:22px 20px;display:flex;flex-direction:column;gap:10px;
+  border-color:color-mix(in oklab, var(--yolk) 45%, var(--line))}
+.ende h2{font-family:Fraunces,Georgia,serif;font-size:25px;font-weight:600;margin:0}
+.ende p{margin:0;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.ende p b{color:var(--ink)}
+.ende-sub{font-style:italic}
+.ende-btns{display:flex;gap:9px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.ende-btns .min-done{margin-top:0;width:auto;flex:1;min-width:180px}
+
+/* ---------------------------------------------------------------
+   Automatisch gemessen
+   --------------------------------------------------------------- */
+.track{padding:14px 17px 16px;display:flex;flex-direction:column;gap:4px}
+.tr-row{display:flex;align-items:baseline;gap:12px;padding-top:6px}
+.tr-k{font-size:14.5px}
+.tr-v{
+  margin-left:auto;font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.tr-sub{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.tr-leer{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
+.tr-bars{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:12px}
+.tr-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+.tr-stab{
+  width:100%;max-width:26px;border-radius:4px 4px 2px 2px;
+  background:color-mix(in oklab, var(--sage) 60%, var(--surface-2));
+}
+.tr-bar .tr-tag{font-size:9.5px;color:var(--muted);letter-spacing:.04em}
+
+/* ---------------------------------------------------------------
+   Die Katze
+   --------------------------------------------------------------- */
+#cat{
+  /* Unter den Blaettern (46/47), ueber allem anderen. Sie lag einmal
+     darueber und lief quer durch den Rueckmeldebogen — vier Textfelder, in
+     die man gerade tippt, sind kein Spielplatz. */
+  position:fixed;left:0;top:0;z-index:45;pointer-events:none;
+  width:72px;height:56px;
+  transition:transform .9s cubic-bezier(.33,.9,.35,1);
+  will-change:transform;
+  /* Sie waechst ueber die vier Wochen (scale in app.js). Der Bezugspunkt
+     liegt unten in der Mitte, damit die Fuesse auf der Kante stehen bleiben
+     und die Welt weiter mit 72x56 rechnen kann. */
+  transform-origin:50% 100%;
+}
+#cat.flip{scale:-1 1}
+/* Nur die gemalte Katze faengt Klicks — das Rechteck drumherum wuerde
+   sonst die Kaestchen und Zeilen darunter blockieren. */
+.cat-btn{
+  pointer-events:none;position:relative;display:block;
+  width:72px;height:56px;padding:0;overflow:visible;
+  -webkit-tap-highlight-color:transparent;
+}
+/* Getroffen wird pixelgenau in JS, nicht ueber ein Rechteck. Schwanz,
+   Augen, Pfoetchen und Zzz stecken jetzt im gezeichneten Bild; hier
+   bleibt nur, was den ganzen Koerper bewegt. spiel-0 bis spiel-3 setzt
+   app.js weiter, ausgewertet wird es beim Zeichnen. */
+.cat-canvas{
+  position:absolute;left:0;bottom:-1px;display:block;
+  image-rendering:pixelated;pointer-events:none;
+}
+
+/* ---- Posen ---- */
+#cat.is-hop .cat-canvas{animation:cathop .6s cubic-bezier(.3,1.5,.4,1)}
+#cat.is-purr .cat-canvas{animation:catpurr .5s ease-in-out 3}
+#cat.is-roll .cat-canvas{animation:catroll 1.4s ease-in-out}
+#cat.is-chase .cat-canvas{animation:catchase 1.6s linear}
+#cat.is-loaf .cat-canvas{transform:translateY(4px)}
+
+/* Sie hat den Schwanz entdeckt: kippelt hin und her und schaut ihm nach,
+   waehrend er ihr davonwedelt. */
+#cat.is-tailplay .cat-canvas{animation:tailplay 1.05s ease-in-out infinite}
+
+/* Ein Saetzchen nach vorn — erst ducken, dann hoch. */
+#cat.is-pounce .cat-canvas{animation:pounce .78s cubic-bezier(.3,1.4,.4,1)}
+
+/* Pfoetchenkneten, abwechselnd. */
+#cat.is-knead .cat-canvas{animation:catpurr .52s ease-in-out infinite}
+
+/* Bauch nach oben: das volle Vertrauen, gibt es erst in Woche drei. */
+#cat.is-belly .cat-canvas{animation:belly .7s cubic-bezier(.3,1.3,.4,1) forwards}
+
+#cat.is-sleep .cat-canvas{transform:translateY(5px)}
+
+#cat.is-peek-l .cat-canvas{transform:rotate(9deg)}
+#cat.is-peek-r .cat-canvas{transform:rotate(-9deg)}
+
+@keyframes cathop{0%{transform:translateY(0)}40%{transform:translateY(-16px)}100%{transform:translateY(0)}}
+@keyframes catpurr{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes catroll{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(180deg) translateY(6px)}}
+@keyframes catchase{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes tailplay{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes pounce{
+  0%{transform:translateY(0) scaleY(1)}
+  28%{transform:translateY(4px) scaleY(.84)}
+  62%{transform:translateY(-15px) scaleY(1.1)}
+  100%{transform:translateY(0) scaleY(1)}
+}
+@keyframes belly{
+  0%{transform:rotate(0) translateY(0)}
+  100%{transform:rotate(166deg) translateY(-5px)}
+}
+
+/* ---- Sprechblase ---- */
+.cat-say{
+  position:absolute;left:50%;bottom:56px;transform:translate(-50%,6px);
+  min-width:120px;max-width:min(240px,60vw);
+  background:var(--ink);color:var(--bg);
+  padding:9px 12px;border-radius:12px;
+  font-size:12.5px;line-height:1.35;text-align:center;
+  opacity:0;transition:opacity .24s, transform .24s;
+  pointer-events:none;
+}
+.cat-say.show{opacity:1;transform:translate(-50%,0)}
+.cat-say::after{
+  content:"";position:absolute;left:calc(50% + var(--arrow, 0px));top:100%;margin-left:-5px;
+  border:5px solid transparent;border-top-color:var(--ink);
+}
+
+/* ---------------------------------------------------------------
+   Nachtmodus
+
+   Nach Sonnenuntergang bzw. ab 22 Uhr: dunkler Grund, waermeres Licht,
+   weniger Kontrast — und je tiefer die Nacht, desto ruhiger.
+   --------------------------------------------------------------- */
+html.nachtmodus{
+  --bg:#0E100B; --surface:#15180F; --surface-2:#1D2116; --surface-3:#252A1C;
+  --ink:#D9DCCB; --muted:#7E8375; --line:#282E1F;
+  --yolk:#D9982F; --yolk-soft:#33290F;
+  --sage:#6E9B78; --berry:#B87C92; --flame:#C9662F; --blush:#D08FA4;
+  color-scheme:dark;
+}
+html.nachtmodus body{
+  background:
+    radial-gradient(120% 70% at 50% 0%, #171B10 0%, var(--bg) 60%);
+}
+/* Je tiefer die Nacht, desto gedaempfter die Seite. */
+html.nachtmodus .wrap{opacity:calc(1 - var(--nachttiefe, 0) * .12)}
+html.nachtmodus .hero .streak.an .n{color:var(--flame)}
+html.nachtmodus #cat{filter:saturate(.85)}
+html.nachtmodus .top{backdrop-filter:blur(6px)}
+
+/* ---------------------------------------------------------------
+   Effekt-Repertoire
+   --------------------------------------------------------------- */
+.fx-welle{
+  position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+  border:2px solid var(--yolk);pointer-events:none;z-index:60;
+  animation:welle .9s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes welle{
+  0%{transform:scale(1);opacity:.9}
+  100%{transform:scale(26);opacity:0}
+}
+.hero .dot.pling{animation:pling .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pling{0%,100%{transform:scale(1)}45%{transform:scale(1.9)}}
+.fx-glimm{animation:glimm 1.6s ease-in-out}
+@keyframes glimm{
+  0%,100%{box-shadow:none}
+  40%{box-shadow:0 0 0 1px color-mix(in oklab, var(--yolk) 45%, transparent),
+                0 0 26px -4px color-mix(in oklab, var(--yolk) 55%, transparent)}
+}
+
+/* Frueher stand hier ein Block, der bei "Bewegung reduzieren" alles anhielt —
+   die Katze samt Schwanz und Blinzeln, und darunter App-weit jede Animation.
+   Er ist absichtlich weg: auf dem iPhone meldet Safari diese Einstellung auch
+   im Stromsparmodus, und dann sass die Katze nur noch da, ohne dass jemand
+   eine Bedienungshilfe angefasst haette. Siehe test/bewegung.test.js. */
+
+/* ---- Die Katze und die Seite ---------------------------------------
+   Sie spielt nur mit dem Bild: nichts hier setzt einen Haken oder
+   aendert einen Wert. Und sie verschwindet nie durch Ausblenden —
+   entweder geht sie ueber den Rand, oder eine Karte legt sich vor sie.
+   Die Klasse haengt am body, weil render() das innerHTML ersetzt und
+   eine Klasse an der Karte selbst nicht ueberleben wuerde. */
+body.katz-verdeckt #cat{z-index:0}
+body.katz-verdeckt .card{position:relative;z-index:1}
+
+@keyframes katzTapp{
+  0%{transform:translateX(0)} 30%{transform:translateX(3px)}
+  62%{transform:translateX(-2px)} 100%{transform:translateX(0)}
+}
+.row.katz-tapp{animation:katzTapp .48s ease-out}
+
+@keyframes katzTipp{
+  0%{transform:scale(1)} 38%{transform:scale(.84) rotate(-7deg)}
+  100%{transform:scale(1)}
+}
+.katz-tipp{animation:katzTipp .48s cubic-bezier(.2,1.5,.4,1)}
+
+@keyframes katzReib{
+  0%{transform:rotate(0)} 32%{transform:rotate(.45deg)}
+  68%{transform:rotate(-.3deg)} 100%{transform:rotate(0)}
+}
+.card.katz-reib{animation:katzReib 1.5s ease-in-out}
+
+@keyframes katzSchubs{
+  0%{transform:translate(0,0)} 34%{transform:translate(4px,-3px) rotate(3deg)}
+  100%{transform:translate(0,0)}
+}
+.katz-schubs{animation:katzSchubs .56s cubic-bezier(.3,1.4,.4,1)}
+</style><body><header class="top" id="top"><div class="top-in"><div class="mark">Kur<span class="day">Tag 14/28</span></div><button class="avatar" data-act="sheet" aria-label="Person wechseln" style="background:#B9761A;color:#B9761A">K</button></div></header><div class="wrap"><section class="hero" id="hero"><div class="streak"><span class="n">0</span><span class="u">Tage<br>dabei</span></div><div class="txt"><span class="line">Eine Kleinigkeit, und der Tag zählt.</span><span class="sub"><span>Alles freiwillig. Nichts muss.</span><span class="sieben">0 von 5 Tagen</span></span><div class="chips"></div></div><div class="chain" role="img" aria-label="Letzte 5 Tage, heute zuerst: Do nicht, Mi nicht, Di nicht, Mo nicht, So nicht"><span class="dot heute" style="" title="10. September: nicht dabei" aria-hidden="true"></span><span class="dot" style="" title="9. September: nicht dabei" aria-hidden="true"></span><span class="dot" style="" title="8. September: nicht dabei" aria-hidden="true"></span><span class="dot" style="" title="7. September: nicht dabei" aria-hidden="true"></span><span class="dot" style="" title="6. September: nicht dabei" aria-hidden="true"></span></div></section><section class="vorsatz stufe-0"><div class="v-eyebrow">Vorsatz</div><button class="v-nichts" data-row="kein-druck" data-act="bool" data-h="kein-druck" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="t">Kein Anspruch. Kein Erwartungsdruck. Nichts erreichen müssen.</span></button><div class="v-wahl" role="group" aria-label="Wie weit du dich festlegst"><button class="v-stufe on" data-act="vor-stufe" data-s="0" aria-pressed="true">Nichts muss</button><button class="v-stufe" data-act="vor-stufe" data-s="1" aria-pressed="false">Ein Tag</button><button class="v-stufe zu" data-act="vor-stufe" data-s="2" aria-pressed="false" title="Erst einen Tag schaffen">Mehrere Tage <span class="schloss" aria-hidden="true">🔒</span></button></div></section><section class="group"><div class="card minbox leer"><div class="min-txt"><b>Was ist dir wichtig?</b><span>Wähl bis zu drei Kleinigkeiten. Sie stehen dann ganz oben, wo du sie ohne Suchen findest.</span></div><button class="min-go" data-act="min-open">Aussuchen</button></div></section><section class="group"><h2>Gemeinsam</h2><div class="card heat"><div class="top-line"><div class="streak-big">0 <span>Tage gemeinsam</span></div><div class="best">Bester Lauf: 0</div></div><div class="hm-scroll"><div class="hm-cal"><div class="hm-months"><span>Jun</span><span></span><span></span><span></span><span>Jul</span><span></span><span></span><span></span><span>Aug</span><span></span><span></span><span></span><span></span><span></span></div><div class="hm-dows"><span></span><span>Di</span><span></span><span>Do</span><span></span><span>Sa</span><span></span></div><div class="hm-grid"><button class="hm-cell" data-act="goto" data-d="2026-06-08" data-cell="2026-06-08" style="background:var(--surface-2)" title="8. Juni · Kim 0" aria-label="8. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-09" data-cell="2026-06-09" style="background:var(--surface-2)" title="9. Juni · Kim 0" aria-label="9. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-10" data-cell="2026-06-10" style="background:var(--surface-2)" title="10. Juni · Kim 0" aria-label="10. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-11" data-cell="2026-06-11" style="background:var(--surface-2)" title="11. Juni · Kim 0" aria-label="11. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-12" data-cell="2026-06-12" style="background:var(--surface-2)" title="12. Juni · Kim 0" aria-label="12. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-13" data-cell="2026-06-13" style="background:var(--surface-2)" title="13. Juni · Kim 0" aria-label="13. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-14" data-cell="2026-06-14" style="background:var(--surface-2)" title="14. Juni · Kim 0" aria-label="14. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-15" data-cell="2026-06-15" style="background:var(--surface-2)" title="15. Juni · Kim 0" aria-label="15. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-16" data-cell="2026-06-16" style="background:var(--surface-2)" title="16. Juni · Kim 0" aria-label="16. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-17" data-cell="2026-06-17" style="background:var(--surface-2)" title="17. Juni · Kim 0" aria-label="17. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-18" data-cell="2026-06-18" style="background:var(--surface-2)" title="18. Juni · Kim 0" aria-label="18. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-19" data-cell="2026-06-19" style="background:var(--surface-2)" title="19. Juni · Kim 0" aria-label="19. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-20" data-cell="2026-06-20" style="background:var(--surface-2)" title="20. Juni · Kim 0" aria-label="20. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-21" data-cell="2026-06-21" style="background:var(--surface-2)" title="21. Juni · Kim 0" aria-label="21. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-22" data-cell="2026-06-22" style="background:var(--surface-2)" title="22. Juni · Kim 0" aria-label="22. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-23" data-cell="2026-06-23" style="background:var(--surface-2)" title="23. Juni · Kim 0" aria-label="23. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-24" data-cell="2026-06-24" style="background:var(--surface-2)" title="24. Juni · Kim 0" aria-label="24. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-25" data-cell="2026-06-25" style="background:var(--surface-2)" title="25. Juni · Kim 0" aria-label="25. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-26" data-cell="2026-06-26" style="background:var(--surface-2)" title="26. Juni · Kim 0" aria-label="26. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-27" data-cell="2026-06-27" style="background:var(--surface-2)" title="27. Juni · Kim 0" aria-label="27. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-28" data-cell="2026-06-28" style="background:var(--surface-2)" title="28. Juni · Kim 0" aria-label="28. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-29" data-cell="2026-06-29" style="background:var(--surface-2)" title="29. Juni · Kim 0" aria-label="29. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-06-30" data-cell="2026-06-30" style="background:var(--surface-2)" title="30. Juni · Kim 0" aria-label="30. Juni · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-01" data-cell="2026-07-01" style="background:var(--surface-2)" title="1. Juli · Kim 0" aria-label="1. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-02" data-cell="2026-07-02" style="background:var(--surface-2)" title="2. Juli · Kim 0" aria-label="2. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-03" data-cell="2026-07-03" style="background:var(--surface-2)" title="3. Juli · Kim 0" aria-label="3. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-04" data-cell="2026-07-04" style="background:var(--surface-2)" title="4. Juli · Kim 0" aria-label="4. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-05" data-cell="2026-07-05" style="background:var(--surface-2)" title="5. Juli · Kim 0" aria-label="5. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-06" data-cell="2026-07-06" style="background:var(--surface-2)" title="6. Juli · Kim 0" aria-label="6. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-07" data-cell="2026-07-07" style="background:var(--surface-2)" title="7. Juli · Kim 0" aria-label="7. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-08" data-cell="2026-07-08" style="background:var(--surface-2)" title="8. Juli · Kim 0" aria-label="8. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-09" data-cell="2026-07-09" style="background:var(--surface-2)" title="9. Juli · Kim 0" aria-label="9. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-10" data-cell="2026-07-10" style="background:var(--surface-2)" title="10. Juli · Kim 0" aria-label="10. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-11" data-cell="2026-07-11" style="background:var(--surface-2)" title="11. Juli · Kim 0" aria-label="11. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-12" data-cell="2026-07-12" style="background:var(--surface-2)" title="12. Juli · Kim 0" aria-label="12. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-13" data-cell="2026-07-13" style="background:var(--surface-2)" title="13. Juli · Kim 0" aria-label="13. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-14" data-cell="2026-07-14" style="background:var(--surface-2)" title="14. Juli · Kim 0" aria-label="14. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-15" data-cell="2026-07-15" style="background:var(--surface-2)" title="15. Juli · Kim 0" aria-label="15. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-16" data-cell="2026-07-16" style="background:var(--surface-2)" title="16. Juli · Kim 0" aria-label="16. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-17" data-cell="2026-07-17" style="background:var(--surface-2)" title="17. Juli · Kim 0" aria-label="17. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-18" data-cell="2026-07-18" style="background:var(--surface-2)" title="18. Juli · Kim 0" aria-label="18. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-19" data-cell="2026-07-19" style="background:var(--surface-2)" title="19. Juli · Kim 0" aria-label="19. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-20" data-cell="2026-07-20" style="background:var(--surface-2)" title="20. Juli · Kim 0" aria-label="20. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-21" data-cell="2026-07-21" style="background:var(--surface-2)" title="21. Juli · Kim 0" aria-label="21. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-22" data-cell="2026-07-22" style="background:var(--surface-2)" title="22. Juli · Kim 0" aria-label="22. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-23" data-cell="2026-07-23" style="background:var(--surface-2)" title="23. Juli · Kim 0" aria-label="23. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-24" data-cell="2026-07-24" style="background:var(--surface-2)" title="24. Juli · Kim 0" aria-label="24. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-25" data-cell="2026-07-25" style="background:var(--surface-2)" title="25. Juli · Kim 0" aria-label="25. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-26" data-cell="2026-07-26" style="background:var(--surface-2)" title="26. Juli · Kim 0" aria-label="26. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-27" data-cell="2026-07-27" style="background:var(--surface-2)" title="27. Juli · Kim 0" aria-label="27. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-28" data-cell="2026-07-28" style="background:var(--surface-2)" title="28. Juli · Kim 0" aria-label="28. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-29" data-cell="2026-07-29" style="background:var(--surface-2)" title="29. Juli · Kim 0" aria-label="29. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-30" data-cell="2026-07-30" style="background:var(--surface-2)" title="30. Juli · Kim 0" aria-label="30. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-07-31" data-cell="2026-07-31" style="background:var(--surface-2)" title="31. Juli · Kim 0" aria-label="31. Juli · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-01" data-cell="2026-08-01" style="background:var(--surface-2)" title="1. August · Kim 0" aria-label="1. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-02" data-cell="2026-08-02" style="background:var(--surface-2)" title="2. August · Kim 0" aria-label="2. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-03" data-cell="2026-08-03" style="background:var(--surface-2)" title="3. August · Kim 0" aria-label="3. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-04" data-cell="2026-08-04" style="background:var(--surface-2)" title="4. August · Kim 0" aria-label="4. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-05" data-cell="2026-08-05" style="background:var(--surface-2)" title="5. August · Kim 0" aria-label="5. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-06" data-cell="2026-08-06" style="background:var(--surface-2)" title="6. August · Kim 0" aria-label="6. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-07" data-cell="2026-08-07" style="background:var(--surface-2)" title="7. August · Kim 0" aria-label="7. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-08" data-cell="2026-08-08" style="background:var(--surface-2)" title="8. August · Kim 0" aria-label="8. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-09" data-cell="2026-08-09" style="background:var(--surface-2)" title="9. August · Kim 0" aria-label="9. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-10" data-cell="2026-08-10" style="background:var(--surface-2)" title="10. August · Kim 0" aria-label="10. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-11" data-cell="2026-08-11" style="background:var(--surface-2)" title="11. August · Kim 0" aria-label="11. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-12" data-cell="2026-08-12" style="background:var(--surface-2)" title="12. August · Kim 0" aria-label="12. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-13" data-cell="2026-08-13" style="background:var(--surface-2)" title="13. August · Kim 0" aria-label="13. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-14" data-cell="2026-08-14" style="background:var(--surface-2)" title="14. August · Kim 0" aria-label="14. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-15" data-cell="2026-08-15" style="background:var(--surface-2)" title="15. August · Kim 0" aria-label="15. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-16" data-cell="2026-08-16" style="background:var(--surface-2)" title="16. August · Kim 0" aria-label="16. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-17" data-cell="2026-08-17" style="background:var(--surface-2)" title="17. August · Kim 0" aria-label="17. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-18" data-cell="2026-08-18" style="background:var(--surface-2)" title="18. August · Kim 0" aria-label="18. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-19" data-cell="2026-08-19" style="background:var(--surface-2)" title="19. August · Kim 0" aria-label="19. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-20" data-cell="2026-08-20" style="background:var(--surface-2)" title="20. August · Kim 0" aria-label="20. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-21" data-cell="2026-08-21" style="background:var(--surface-2)" title="21. August · Kim 0" aria-label="21. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-22" data-cell="2026-08-22" style="background:var(--surface-2)" title="22. August · Kim 0" aria-label="22. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-23" data-cell="2026-08-23" style="background:var(--surface-2)" title="23. August · Kim 0" aria-label="23. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-24" data-cell="2026-08-24" style="background:var(--surface-2)" title="24. August · Kim 0" aria-label="24. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-25" data-cell="2026-08-25" style="background:var(--surface-2)" title="25. August · Kim 0" aria-label="25. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-26" data-cell="2026-08-26" style="background:var(--surface-2)" title="26. August · Kim 0" aria-label="26. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-27" data-cell="2026-08-27" style="background:var(--surface-2)" title="27. August · Kim 0" aria-label="27. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-28" data-cell="2026-08-28" style="background:var(--surface-2)" title="28. August · Kim 0" aria-label="28. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-29" data-cell="2026-08-29" style="background:var(--surface-2)" title="29. August · Kim 0" aria-label="29. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-30" data-cell="2026-08-30" style="background:var(--surface-2)" title="30. August · Kim 0" aria-label="30. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-08-31" data-cell="2026-08-31" style="background:var(--surface-2)" title="31. August · Kim 0" aria-label="31. August · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-09-01" data-cell="2026-09-01" style="background:var(--surface-2)" title="1. September · Kim 0" aria-label="1. September · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-09-02" data-cell="2026-09-02" style="background:var(--surface-2)" title="2. September · Kim 0" aria-label="2. September · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-09-03" data-cell="2026-09-03" style="background:var(--surface-2)" title="3. September · Kim 0" aria-label="3. September · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-09-04" data-cell="2026-09-04" style="background:var(--surface-2)" title="4. September · Kim 0" aria-label="4. September · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-09-05" data-cell="2026-09-05" style="background:var(--surface-2)" title="5. September · Kim 0" aria-label="5. September · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-09-06" data-cell="2026-09-06" style="background:var(--surface-2)" title="6. September · Kim 0" aria-label="6. September · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-09-07" data-cell="2026-09-07" style="background:var(--surface-2)" title="7. September · Kim 0" aria-label="7. September · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-09-08" data-cell="2026-09-08" style="background:var(--surface-2)" title="8. September · Kim 0" aria-label="8. September · Kim 0"></button><button class="hm-cell" data-act="goto" data-d="2026-09-09" data-cell="2026-09-09" style="background:var(--surface-2)" title="9. September · Kim 0" aria-label="9. September · Kim 0"></button><button class="hm-cell today pick" data-act="goto" data-d="2026-09-10" data-cell="2026-09-10" style="background:var(--surface-2)" title="10. September · Kim 0" aria-label="10. September · Kim 0"></button><span class="hm-cell void"></span><span class="hm-cell void"></span><span class="hm-cell void"></span></div></div></div><div class="hm-legend"><span>weniger</span><span class="hm-cell" style="background:var(--surface-2)"></span><span class="hm-cell" style="background:color-mix(in oklab, var(--flame) 44%, var(--surface-2))"></span><span class="hm-cell" style="background:color-mix(in oklab, var(--flame) 66%, var(--surface-2))"></span><span class="hm-cell" style="background:color-mix(in oklab, var(--flame) 92%, var(--surface-2))"></span><span class="hm-cell" style="background:color-mix(in oklab, var(--flame) 92%, var(--surface-2))"></span><span>mehr</span></div></div></section><section class="group"><h2>Immer wieder</h2><div class="card"><div class="row" data-row="sport"><button class="row-main" data-act="bool" data-h="sport" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Sport</span></span></button><button class="planbtn" data-act="plan" data-h="sport" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Sport">+</button><span class="weekly" title="3 Mondphasen, abnehmend gerade"><span class="marks"><span class="mk"></span><span class="mk"></span></span><span class="wk">0/2<span class="fw">in 3 🌙</span></span></span></div><div class="row" data-row="hiit"><button class="row-main" data-act="bool" data-h="hiit" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">HIIT-Training</span><span class="hint">kurz und knackig</span></span></button><button class="planbtn" data-act="plan" data-h="hiit" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für HIIT-Training">+</button><span class="weekly" title="in den letzten 9 Tagen"><span class="marks"><span class="mk"></span><span class="mk"></span></span><span class="wk">0/2<span class="fw">in 9 T</span></span></span></div><div class="row" data-row="kreativ"><button class="row-main" data-act="bool" data-h="kreativ" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Etwas Kreatives, 1+ Stunde</span></span></button><button class="planbtn" data-act="plan" data-h="kreativ" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Etwas Kreatives, 1+ Stunde">+</button><span class="weekly" title="in den letzten 9 Tagen"><span class="marks"><span class="mk"></span><span class="mk"></span></span><span class="wk">0/2<span class="fw">in 9 T</span></span></span></div></div></section><section class="group"><h2>Morgens</h2><div class="card"><div class="row" data-row="wasser"><button class="row-main" data-act="bool" data-h="wasser" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Warmes Wasser nach dem Aufstehen</span></span></button><button class="planbtn" data-act="plan" data-h="wasser" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Warmes Wasser nach dem Aufstehen">+</button><span class="weekly" title="in den letzten 3 Tagen"><span class="marks"><span class="mk"></span><span class="mk"></span></span><span class="wk">0/2<span class="fw">in 3 T</span></span></span></div><div class="row" data-row="eier"><span class="check ghost"></span><span class="name"><span class="n">Zwei Eier</span></span><button class="planbtn" data-act="plan" data-h="eier" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Zwei Eier">+</button><span class="stepper"><span class="pips"><span class="pip"></span><span class="pip"></span></span><button class="step" data-act="dec" data-h="eier" aria-label="weniger">−</button><span class="count">0<span class="of">/2</span></span><button class="step" data-act="inc" data-h="eier" data-max="2" aria-label="mehr">+</button></span></div><div class="row" data-row="aepfel"><button class="row-main" data-act="bool" data-h="aepfel" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Geköchelte Äpfel mit Zimt</span><span class="hint">weckt den Verdauungstrakt</span></span></button><button class="planbtn" data-act="plan" data-h="aepfel" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Geköchelte Äpfel mit Zimt">+</button></div><div class="row" data-row="meditation"><button class="row-main" data-act="bool" data-h="meditation" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Meditation</span></span></button><button class="planbtn" data-act="plan" data-h="meditation" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Meditation">+</button></div><div class="row" data-row="spaz-m"><button class="row-main" data-act="bool" data-h="spaz-m" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Morgens spazieren</span></span></button><button class="planbtn" data-act="plan" data-h="spaz-m" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Morgens spazieren">+</button></div></div></section><section class="group jetzt"><h2>Tagsüber<span class="nun">jetzt</span></h2><div class="card"><div class="row" data-row="walnuesse"><button class="row-main" data-act="bool" data-h="walnuesse" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Walnüsse</span><span class="hint">eine Handvoll</span></span></button><button class="planbtn" data-act="plan" data-h="walnuesse" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Walnüsse">+</button></div><div class="row" data-row="sprossen"><button class="row-main" data-act="bool" data-h="sprossen" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Brokkoli-Sprossen</span></span></button><button class="planbtn" data-act="plan" data-h="sprossen" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Brokkoli-Sprossen">+</button></div><div class="row" data-row="beeren"><button class="row-main" data-act="bool" data-h="beeren" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Beeren</span></span></button><button class="planbtn" data-act="plan" data-h="beeren" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Beeren">+</button></div><div class="row" data-row="fermentiert"><button class="row-main" data-act="bool" data-h="fermentiert" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Fermentiertes</span><span class="hint">Sauerkraut, Kimchi, Kefir, Joghurt</span></span></button><button class="planbtn" data-act="plan" data-h="fermentiert" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Fermentiertes">+</button></div><div class="row" data-row="schoko"><button class="row-main" data-act="bool" data-h="schoko" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Dunkle Schokolade</span><span class="hint">ein, zwei Stücke</span></span></button><button class="planbtn" data-act="plan" data-h="schoko" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Dunkle Schokolade">+</button></div><div class="row" data-row="bewegen"><button class="row-main" data-act="bool" data-h="bewegen" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Etwas Bewegung</span></span></button><button class="planbtn" data-act="plan" data-h="bewegen" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Etwas Bewegung">+</button></div><div class="row" data-row="leere"><span class="check ghost"></span><span class="name"><span class="n">An nichts denken</span><span class="hint">2–3 Minuten, alle 2–3 Stunden</span></span><button class="planbtn" data-act="plan" data-h="leere" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für An nichts denken">+</button><span class="stepper"><span class="pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></span><button class="step" data-act="dec" data-h="leere" aria-label="weniger">−</button><span class="count">0<span class="of">/4</span></span><button class="step" data-act="inc" data-h="leere" data-max="4" aria-label="mehr">+</button></span></div><div class="row" data-row="furz"><button class="row-main" data-act="bool" data-h="furz" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Ab und zu furzen</span></span></button><button class="planbtn" data-act="plan" data-h="furz" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Ab und zu furzen">+</button></div><div class="row" data-row="finanzen"><button class="row-main" data-act="bool" data-h="finanzen" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Finanzberater sprechen &amp; Ziel klarmachen</span></span></button><button class="planbtn" data-act="plan" data-h="finanzen" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Finanzberater sprechen &amp; Ziel klarmachen">+</button></div><div class="row" data-row="verrueckt"><button class="row-main" data-act="bool" data-h="verrueckt" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Etwas machen, „das man nicht macht“</span><span class="hint">ruhig ein bisschen peinlich</span></span></button><button class="planbtn" data-act="plan" data-h="verrueckt" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Etwas machen, „das man nicht macht“">+</button></div></div></section><section class="group"><h2>Abends</h2><div class="card"><div class="row" data-row="spaz-a"><button class="row-main" data-act="bool" data-h="spaz-a" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Abends spazieren</span></span></button><button class="planbtn" data-act="plan" data-h="spaz-a" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Abends spazieren">+</button></div><div class="row" data-row="kuscheln"><button class="row-main" data-act="bool" data-h="kuscheln" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Kuscheln und umarmen</span></span></button><button class="planbtn" data-act="plan" data-h="kuscheln" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Kuscheln und umarmen">+</button></div><div class="row" data-row="liebe"><button class="row-main" data-act="bool" data-h="liebe" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Liebe rein- und rauslassen</span></span></button><button class="planbtn" data-act="plan" data-h="liebe" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Liebe rein- und rauslassen">+</button></div><div class="row" data-row="revue"><button class="row-main" data-act="bool" data-h="revue" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Den Tag Revue passieren lassen</span></span></button><button class="planbtn" data-act="plan" data-h="revue" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Den Tag Revue passieren lassen">+</button></div><div class="row" data-row="emotionen"><button class="row-main" data-act="bool" data-h="emotionen" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Emotionen verarbeiten</span></span></button><button class="planbtn" data-act="plan" data-h="emotionen" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Emotionen verarbeiten">+</button></div><div class="row" data-row="erinnerung"><button class="row-main" data-act="bool" data-h="erinnerung" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Positive Erinnerungen erinnern</span></span></button><button class="planbtn" data-act="plan" data-h="erinnerung" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Positive Erinnerungen erinnern">+</button></div><div class="row" data-row="lesen"><button class="row-main" data-act="bool" data-h="lesen" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Lesen</span></span></button><button class="planbtn" data-act="plan" data-h="lesen" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Lesen">+</button></div><div class="row" data-row="outlook"><button class="row-main" data-act="bool" data-h="outlook" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Positiver Outlook</span><span class="hint">eine kleine Sache für morgen, auf die du dich freust</span></span></button><button class="planbtn" data-act="plan" data-h="outlook" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Positiver Outlook">+</button></div><div class="row" data-row="chia"><button class="row-main" data-act="bool" data-h="chia" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">Chia + Flohsamen + Ballaststoffe</span><span class="hint">für morgen früh einlegen</span></span></button><button class="planbtn" data-act="plan" data-h="chia" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für Chia + Flohsamen + Ballaststoffe">+</button></div><div class="row" data-row="pause"><button class="row-main" data-act="bool" data-h="pause" aria-pressed="false"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span><span class="name"><span class="n">10–12 Stunden Verdauungspause</span><span class="hint">jetzt nichts mehr essen</span></span></button><button class="planbtn" data-act="plan" data-h="pause" title="Wenn-dann-Plan" aria-label="Wenn-dann-Plan für 10–12 Stunden Verdauungspause">+</button></div></div></section><section class="group"><h2>Das Selbst-Rad<span class="of">0/11</span></h2><div class="card selbst"><div class="lead"><span class="t">Was hast du heute berührt?</span><span class="c">0</span></div><div class="chips"><button class="chip" data-act="selbst" data-i="0" aria-pressed="false">Selbstvertrauen</button><button class="chip" data-act="selbst" data-i="1" aria-pressed="false">Selbstwirksamkeit</button><button class="chip" data-act="selbst" data-i="2" aria-pressed="false">Selbstwertgefühl</button><button class="chip" data-act="selbst" data-i="3" aria-pressed="false">Selbstwahrnehmung</button><button class="chip" data-act="selbst" data-i="4" aria-pressed="false">Selbstregulation</button><button class="chip" data-act="selbst" data-i="5" aria-pressed="false">Selbstberuhigung</button><button class="chip" data-act="selbst" data-i="6" aria-pressed="false">Selbstfürsorge</button><button class="chip" data-act="selbst" data-i="7" aria-pressed="false">Selbstakzeptanz</button><button class="chip" data-act="selbst" data-i="8" aria-pressed="false">Selbstmitgefühl</button><button class="chip" data-act="selbst" data-i="9" aria-pressed="false">Selbstbehauptung</button><button class="chip" data-act="selbst" data-i="10" aria-pressed="false">Selbstbestimmung</button></div></div></section><section class="group"><h2>Ein Satz zum Tag<span class="of">freiwillig</span></h2><div class="card notiz"><textarea id="notiz" maxlength="280" rows="2" placeholder="Was war heute?"></textarea></div></section><section class="group"><h2>Die Woche<span class="of">Rückblick</span></h2><div class="card rueck"><div class="tr-row"><span class="tr-k">Dabei gewesen</span><span class="tr-v">0 von 7<small>davor 0</small></span></div><div class="tr-bars wform" role="img" aria-label="Kleinigkeiten je Tag: Fr 0, Sa 0, So 0, Mo 0, Di 0, Mi 0, Do 0"><span class="tr-bar" title="4. September: nichts"><span class="tr-stab" style="height:3px"></span><span class="tr-tag">Fr</span></span><span class="tr-bar" title="5. September: nichts"><span class="tr-stab" style="height:3px"></span><span class="tr-tag">Sa</span></span><span class="tr-bar" title="6. September: nichts"><span class="tr-stab" style="height:3px"></span><span class="tr-tag">So</span></span><span class="tr-bar" title="7. September: nichts"><span class="tr-stab" style="height:3px"></span><span class="tr-tag">Mo</span></span><span class="tr-bar" title="8. September: nichts"><span class="tr-stab" style="height:3px"></span><span class="tr-tag">Di</span></span><span class="tr-bar" title="9. September: nichts"><span class="tr-stab" style="height:3px"></span><span class="tr-tag">Mi</span></span><span class="tr-bar heute" title="10. September: nichts"><span class="tr-stab" style="height:3px"></span><span class="tr-tag">Do</span></span></div><p class="tr-sub ruhig">Keine Wertung. Nur, was war.</p></div></section><section class="group"><h2>Automatisch<span class="of">gemessen</span></h2><div class="card track"><div class="tr-row"><span class="tr-k">Heute in der App</span><span class="tr-v">0 min</span></div><p class="tr-sub">einmal geöffnet · 17:18 bis 17:18</p><p class="tr-sub">Für die Nacht davor fehlen noch Messpunkte.</p></div></section><p class="note">Alles freiwillig. Ein leerer Tag ist auch ein Tag.</p></div></body></html>

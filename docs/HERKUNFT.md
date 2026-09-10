@@ -38,4 +38,32 @@ der Kern zerbricht, wenn jemand ihn falsch aufteilt.
 
 ## Erledigt
 
-*(noch nichts — hier steht Code erst ab Schritt 3 des Fahrplans)*
+**Erster Hero-Renderer (10.09.2026).** `anzeige/hero.js` führt die bislang
+getrennten Bereiche Hero, Vorsatz und Gemeinsam zusammen. Vorlage waren
+die entsprechenden Renderabschnitte und Styles in `lifetracker`, ausschließlich
+lesend geöffnet. Texte, Daten und interaktive Inhalte werden von der App
+übergeben. `beispiele/hero.html` demonstriert die Komposition mit Beispieldaten;
+die Vorsatz- und Serienmechanik sowie der vollständige Renderer sind noch nicht
+extrahiert. Auch die Integration mit dem Begleiter ist noch nicht geprüft.
+
+**Mondzyklus (10.09.2026).** Mittlere Periode und Referenz-Neumond aus
+`lifetracker/public/app.js` nach `domaene/mond.js` übernommen. Lokale
+Kalendertage folgen der dortigen Datumskonvention; der laufende Zyklus wird
+anhand des aktuellen Zeitpunkts bestimmt. Tagesauswahl, Heute-Markierung und
+inaktive Zukunftsfelder orientieren sich an `heatmap()`. Die Beispielansicht
+nutzt weiterhin synthetische Teilnahmedaten, keine Daten der laufenden App.
+
+**Kopf und Vorsatz (10.09.2026).** `anzeige/kopf.js` übernimmt die Anordnung
+von Kopfmarke/Programmtag links und Personen-Kreis rechts. Zum visuellen
+Vergleich wurde der Originalrenderer über seinen vorhandenen Testlader mit
+synthetischen Daten gerendert; `beispiele/referenz.html` ist dessen statische
+Leseansicht, `beispiele/vergleich.html` stellt beide Ansichten nebeneinander.
+Keine Dateien oder Daten in lifetracker wurden verändert.
+
+`beispiele/programm.js` enthält die ursprünglichen Aufgaben-IDs und Rückfragen.
+`domaene/vorsatz.js` adaptiert die Zustandsauswertung: heute/morgen, laufend,
+erfüllt, offen geblieben; Aufschreiben trägt den Tag, erhöht aber nicht die
+Zahl erfüllter Aufgaben. Die Beispieloberfläche verwendet lokale Speicherung,
+startet leer und schaltet Mehrtagesvorsätze erst nach einem erfüllten
+Tagesvorsatz frei. Personenwechsel, Backend-Anbindung, Favoriten und die
+vollständige Wenn-dann-Plan-Bedienung sind noch nicht extrahiert.

@@ -9,12 +9,37 @@ Der Kern besitzt die **Mechanik**. Eine App besitzt ihre **Belegung**.
     kur-core/            Mechanik   — kennt keine Häkchen, keine Texte, kein Tier
     vier-wochen-kur/     Belegung   — Habits, Texte, Effekte, Begleiter-Sätze, eigene D1
 
-> **Stand: Gerüst.** Hier steht noch kein Code. Was der Kern werden soll, steht
+> **Stand: Gerüst mit erstem Renderer.** Der gemeinsame Hero liegt in
+> `anzeige/hero.js`; eine bedienbare Beispielansicht in `beispiele/hero.html`.
+> Die übrige Mechanik ist noch nicht extrahiert. Was der Kern werden soll, steht
 > in diesem Dokument; wann was herkommt, in [FAHRPLAN.md](FAHRPLAN.md); woher
 > es stammt und was daran noch app-spezifisch ist, in
 > [docs/HERKUNFT.md](docs/HERKUNFT.md).
 
-## Die Grenze
+## Gemeinsamer Hero
+
+`hero()` aus `@kur/core/anzeige/hero.js` erzeugt einen DOM-Knoten. Dazu wird
+`@kur/core/anzeige/hero.css` eingebunden. Der Aufbau folgt dem Prototyp:
+eigene und kollektive Tage gegenübergestellt, Vorsatz mit direkter Aktion
+und ein Verlauf auf einer durchgehenden Fläche. Die separate Überschrift
+„Gemeinsam“ entfällt. Abschluss und Favoriten
+stehen anschließend außerhalb des Heros. Die Teamzahl erscheint nur einmal.
+
+Die App liefert `titel`, `stand` (Zahl, Einheit, Titel, Detail), `vorsatz`
+(Titel, Stufe, optionaler Status, DOM-Inhalt) und `gemeinsam` (Zahl, Einheit,
+DOM-Verlauf).
+Das ausführbare Beispiel zeigt den vollständigen Aufruf. Interaktive Inhalte
+werden als DOM-Knoten übernommen; vorhandene Listener bleiben erhalten.
+Textwerte werden mit `textContent` gesetzt. Die App verantwortet Berechnung,
+Datumsbezug, zugängliche Beschriftungen und Speicherung. Die Komponente
+setzt keine eigenen Datenschlüssel und enthält keine App-Texte.
+
+Lokale Vorschau ohne Build: `python3 -m http.server 8765`, dann
+`http://localhost:8765/beispiele/hero.html` öffnen. Die Beispielaktionen ändern
+nur die Darstellung und speichern keine Daten. Der Prototyp in `lifetracker`
+wurde ausschließlich als Lesevorlage genutzt.
+
+## Kern und Belegung
 
 **Kern:** Datum und Tageswechsel · Zustand · Serien, Ketten, rollende
 Fensterziele · Einstellungen mit `ab`-Semantik · Vorsatz-Mechanik · Sonnenstand
@@ -87,3 +112,18 @@ Alles hier stammt aus `lifetracker` (`vier-wochen-kur`), einer laufenden,
 täglich benutzten App. Der Kern wird aus ihr herausgelöst, nicht neben ihr
 erfunden. Was noch nicht generalisiert ist, steht offen in
 [docs/HERKUNFT.md](docs/HERKUNFT.md).
+
+### Laufender Mondzyklus
+
+`domaene/mond.js` übernimmt die mittlere synodische Periode und den
+Neumond-Anker aus dem funktionierenden Prototyp. `mondzyklus(jetzt)` liefert
+den aktuellen Zyklus, seinen Fortschritt und lokale Kalendertage. Anders als
+die Tagesmitte für die Phasenblöcke im Prototyp entscheidet hier der aktuelle
+Zeitpunkt über den Zykluswechsel. Die Näherung ist keine astronomische
+Ephemeride.
+
+Die Beispielansicht aktualisiert den Kalender jede Minute sowie beim
+Zurückkehren ins Fenster. Sie verändert dabei den Vorsatz nicht. Tagesfelder
+sind wie im Prototyp anklickbar, zukünftige Tage bleiben inaktiv. Die Auswahl
+zeigt hier nur ein Datum; die vollständige Tagesansicht und echte Trackingdaten
+sind noch nicht angebunden. Teilnahmefarben und beide Zähler sind Beispieldaten.
