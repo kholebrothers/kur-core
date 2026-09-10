@@ -21,12 +21,18 @@ Der Kern besitzt die **Mechanik**. Eine App besitzt ihre **Belegung**.
 
 **Kern:** Datum und Tageswechsel · Zustand · Serien, Ketten, rollende
 Fensterziele · Einstellungen mit `ab`-Semantik · Vorsatz-Mechanik · Sonnenstand
-· Netz, ETag-Poll und Warteschlange · Renderer · Effekt-Auswahl · Begleiter ·
-Worker, Schema und Wertevertrag · PWA-Gerüst.
+· Netz, ETag-Poll und Warteschlange · Renderer · Effekt-Auswahl, Feier und
+Konfetti · Begleiter · die Stylesheets zu Begleiter und Effekten · Worker,
+Schema und Wertevertrag · PWA-Gerüst.
 
-**App:** Habits und Gruppen · alle Texte · das Effekt-Repertoire · die Sätze
-des Begleiters und seine Silhouette · Startdatum, Ort, Farben · eigene D1,
-eigenes Deployment.
+**App:** Habits und Gruppen · alle Texte · welche Effekte sie zeigt · die
+Sätze des Begleiters und seine Silhouette · Startdatum, Ort, Farben · eigene
+D1, eigenes Deployment.
+
+**Mitgeliefert, nicht vorgeschrieben:** das Effekt-Repertoire der
+Vier-Wochen-Kur (`fest/repertoire.js`, elf Effekte über vier Wochen). Eine App
+kann es übernehmen, filtern, ergänzen oder ein eigenes mitbringen — so wie die
+Katze das Vorbild für den Begleiter ist.
 
 Der Kern importiert **nie** eine App über einen relativen Pfad. Eine App bindet
 ihn als normales Paket ein:

@@ -21,8 +21,11 @@ import { tageskontext } from "../domaene/tageskontext.js";
 import { erzeugeBegleiter } from "../begleiter/begleiter.js";
 import { erzeugeKonfetti } from "../fest/konfetti.js";
 import { erzeugeEffekte } from "../fest/effekte.js";
+import { repertoireDerKur } from "../fest/repertoire.js";
+import { erzeugeFeier } from "../fest/feier.js";
+import { erzeugeMeldung } from "../fest/meldung.js";
 import { einrichten, zeichneHeld } from "./held.js";
-import { repertoire } from "./effekte.js";
+import { MELDUNGEN } from "./meldungen.js";
 import { SCHWEIN } from "./schwein.js";
 import { SCHWEINSAETZE } from "./schwein-saetze.js";
 
@@ -99,41 +102,63 @@ function kontext() {
   });
 }
 
-/* Was dem Wirt gehört: Farben aus dem Stylesheet, Vibration, Konfetti. */
+/* Wie viele Tage seit dem letzten Mal dabei, vor heute? -1: nie. Daran
+   hängt, ob ein Wiederkommen gefeiert wird. */
+function pause() {
+  const person = personenAus(stand).find((p) => p.id === meineId);
+  const t = heute();
+  for (let i = 1; i <= 90; i++) if (person && person.dabei(verschiebe(t, -i))) return i;
+  return -1;
+}
+
+/* Was dem Wirt gehört: Farben aus dem Stylesheet, Vibration, die Leinwand,
+   die Meldung. Alles Übrige kommt als Modul aus dem Kern. */
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || "#B9761A";
+const buzz = (m) => { try { if (navigator.vibrate) navigator.vibrate(m); } catch (e) {} };
+const meldung = erzeugeMeldung({element: $("meldung")});
 const konfetti = erzeugeKonfetti({
   leinwand: $("fx"),
   farben: () => ["--yolk", "--sage", "--flame", "--berry"].map(css)
-});
-const effekte = erzeugeEffekte({
-  repertoire: repertoire({konfetti, dokument: document}),
-  speicher: speicher(), praefix: "schaufenster."
 });
 const begleiter = erzeugeBegleiter({
   silhouette: SCHWEIN, texte: SCHWEINSAETZE, kontext,
   speicher: speicher(), praefix: "schaufenster.",
   wirt: {
-    css,
-    buzz: (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} },
+    css, buzz,
     burst: (el) => konfetti.burstAt(el, {count: 10, power: 5}),
     rain: () => konfetti.rain()
   }
 });
+/* Das ganze Repertoire der Kur, alle elf Effekte. Welche heute in Frage
+   kommen, sagt der Kurtag: an Tag 1 und 2 die Welle, ab Tag 3 Regen, ab
+   Tag 5 der Kettenlauf, und so weiter bis zu den Herzen an Tag 21. */
+const effekte = erzeugeEffekte({
+  repertoire: repertoireDerKur({
+    konfetti, css, begleiter, dokument: document,
+    punkte: () => $("hero").querySelectorAll(".dot.voll"),
+    melden: (t, ms) => meldung.zeigen(t, ms)
+  }),
+  speicher: speicher(), praefix: "schaufenster."
+});
+const feier = erzeugeFeier({
+  konfetti, effekte, begleiter, buzz,
+  meldungen: MELDUNGEN,
+  melden: (t, ms) => meldung.zeigen(t, ms),
+  blitz: () => {
+    const held = $("hero");
+    held.classList.remove("fx-blitz"); void held.offsetWidth; held.classList.add("fx-blitz");
+  }
+});
 
-/* Das Fest zum Ja: am heutigen Punkt der Kette, der sich gerade füllt. Was
-   dabei passiert, wählt der Kern aus dem Repertoire — an Tag 1 und 2 eine
-   Welle, ab Tag 3 mit drei Tagen am Stück auch Regen, nachts ein Glimmen. */
-function feiern() {
+/* Das Fest zum Ja: am heutigen Punkt der Kette, der sich gerade füllt. */
+function feiern(vorher) {
   const c = kontext();
   if (!c) return;
   const held = $("hero");
-  const ziel = held.querySelector(".dot.heute") || held;
-  /* Erst der Stoß aus dem Punkt — den gibt es zu jedem Haken, ab Tag 1 —,
-     dann, was die Auswahl für heute bereithält. */
-  const k = konfetti.zing(ziel, c.n);
-  try { if (navigator.vibrate) navigator.vibrate(k < 0.25 ? 8 : [10, 40, 14]); } catch (e) {}
-  effekte.zeremonie(ziel, true, c);
-  begleiter.cheer(c.n, held);
+  feier.haken(held.querySelector(".dot.heute") || held, {
+    n: c.n, kontext: c, heute: heute(),
+    seit: vorher, vorher: vorher !== -1
+  });
 }
 
 /* ---- Was die Karte zeigt ------------------------------------------- */
@@ -201,11 +226,12 @@ function kopf(meineId, z) {
 
 /* Das tägliche Ja: ein Eintrag für heute. */
 async function dabeiSein(meineId) {
+  const vorher = pause();
   await schicken("/api/entry", {date: heute(), person: meineId, habit: MINIMUM, value: true});
   await holen();
   const z = zeichnen(meineId, true);
   kopf(meineId, z);
-  feiern();
+  feiern(vorher);
 }
 
 /* Nachts wird die Seite ruhiger — das Stylesheet hängt an data-phase. */
@@ -236,7 +262,7 @@ function tageszeit() {
     /* Der Kopf kommt einen Moment später. Erst füllt sich der Punkt, dann
        steht oben, wer da ist — nacheinander, nicht alles auf einmal. */
     setTimeout(() => kopf(meineId, z), neu ? 900 : 0);
-    if (neu) setTimeout(feiern, 500);
+    if (neu) setTimeout(() => feiern(-1), 500);
   } else {
     kopf(meineId, zeichnen(meineId, false));
   }

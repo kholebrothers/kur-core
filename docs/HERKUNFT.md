@@ -88,16 +88,33 @@ nicht kleiner: der Renderer schuldet jetzt nicht nur korrekte Geometrie,
 sondern auch die `data-katze`-Stempel und ein Dutzend Klassennamen (siehe
 unten).
 
-**Der Klassenvertrag ist eine Liste, keine Naht.** `begleiter.js` setzt
-`is-<pose>`, `spiel-<n>`, `flip`, `has-bow`, `katz-verdeckt`, `katz-tapp`,
-`katz-tipp`, `katz-reib`, `katz-schubs` und erwartet, dass ein Stylesheet sie
-bedient. Die Namen sind konfigurierbar (`klassen`), voreingestellt sind die
-der Vier-Wochen-Kur — damit Schritt 8 ein Nulltausch wird. Konfigurierbar ist
-aber nicht dasselbe wie generalisiert: eine App, die die Posen anders
-animieren will, muss neun Klassen kennen und raten, welche wann gilt. Das ist
-kein Vertrag, das ist eine Fundsache. Richtig wäre wahrscheinlich, dass
-`anzeige/` diese Klassen selbst stempelt und der Begleiter nur seinen Zustand
-meldet.
+**Der Klassenvertrag ist geschrieben, aber noch keine Naht.** `begleiter.js`
+setzt `is-<pose>`, `flip`, `katz-verdeckt`, `katz-tapp`, … Das Stylesheet dazu
+liegt jetzt beim Modul (`begleiter/begleiter.css`), und
+`test/klassenvertrag.test.js` prüft, dass jede gesetzte Klasse dort eine Regel
+hat. Wer den Begleiter übernimmt, muss also nicht mehr raten. Wer die Posen
+anders animieren will, überschreibt aber immer noch Klassen, statt einen
+Zustand zu lesen. Richtig wäre wahrscheinlich, dass der Begleiter seinen
+Zustand meldet und `anzeige/` ihn stempelt. Die Namen sind weiter die der Kur
+(`klassen` ändert sie), damit Schritt 8 ein Nulltausch bleibt.
+
+**Wer `klassen` ändert, muss das Stylesheet selbst nachziehen.** Die Regeln in
+`begleiter.css` stehen auf den voreingestellten Namen. Das ist bewusst so, weil
+kein Build-Schritt die CSS erzeugen kann, aber es ist eine zweite Stelle.
+
+**Das Repertoire liegt jetzt im Kern, als Voreinstellung.** Der README zählte
+es zur App. Es ist dennoch als Modul hergekommen (`fest/repertoire.js`), weil
+eine zweite App sonst elf Effekte abschreiben müsste. Die Grenze ist damit
+dieselbe wie bei der Katze: mitgeliefert, nicht vorgeschrieben. Offen bleibt,
+dass die Schwellen (`ab: 21` für die Herzen) Kurtage sind. Eine App ohne
+28-Tage-Bogen muss sie umschreiben, und dafür gibt es noch kein Werkzeug außer
+`map()`. Zwei Farben stehen fest im Repertoire (`#F2D07A`, `#E8A0B8`), neben
+denen, die vom Wirt kommen. So hatte es die App.
+
+**Die Blase läuft oben aus dem Bild.** Steht der Begleiter oben auf einer Karte
+dicht unter dem Kopf, ragt seine Sprechblase über den oberen Rand hinaus. Sie
+wird nur seitlich im Bild gehalten, nicht nach oben. So war es auch in der App;
+im Schaufenster fällt es auf, weil die Heldenkarte so weit oben steht.
 
 **Das Verstecken benutzt `wand` als Versteck.** Sich hinter etwas stellen und
 an etwas hochklettern sind zwei verschiedene Fähigkeiten eines Blocks; hier
@@ -142,13 +159,46 @@ aber es ist Belegung, die als Mechanik verkleidet ist.
 
 ## Erledigt
 
+### Animationen und Effekte als Modul
+
+Alles, womit die Vier-Wochen-Kur einen Haken feiert, ist jetzt ein Teil von
+`fest/` und hat ein Stylesheet dazu:
+
+- **`fest/repertoire.js`**: die elf Effekte, von der Welle an Tag 1 bis zu den
+  Herzen an Tag 21. Was sie brauchen (Konfetti, Farben, Begleiter,
+  Kettenpunkte, Meldung), wird hineingereicht. Fehlt ein Werkzeug, bleibt der
+  Effekt still.
+- **`fest/feier.js`**: aus `change()`, `bonus()` und `dayMilestone()`. Das ist
+  die Reihenfolge Anlass → Stoß → Auswahl → Begleiter → Meilenstein. Die Worte,
+  die Stufen und wie viel Regen dazugehört, reicht die App herein
+  (`test/beispiel/meldungen.js`, `schaufenster/meldungen.js`).
+- **`fest/meldung.js`**: aus `flash()`.
+- **`fest/fest.css`** und **`begleiter/begleiter.css`**: die Animationen aus
+  `style.css`. Die Klassen tragen jetzt ein `fx-`-Präfix (`pop` → `fx-pop`,
+  `rowglow` → `fx-glow`, `chippop` → `fx-huepf`, `spark` → `fx-spark`,
+  `blitz` → `fx-blitz`, `bar` → `fx-meldung`). Farben bringen beide nicht mit,
+  sie lesen die Variablen des Wirts. Das Versteck hängt am Stempel
+  (`[data-katze~="wand"]`), nicht mehr an `.card`.
+
+Zwei Abweichungen mit Absicht:
+
+- **Das Seltenere hat Vorrang.** In der App kamen die Meldungen für
+  Wiederkommen und ersten Haken nacheinander, und die zweite ersetzte die
+  erste. Wer nach einer Pause mit dem ersten Haken des Tages zurückkam, und das
+  ist der häufigste Fall, hat das Willkommen nie gesehen. Jetzt schweigt
+  „Der Tag zählt.", wenn schon ein Anlass gesprochen hat.
+- **Vibriert wird einmal.** In der App vibrierten Bonus und Konfetti
+  nacheinander, und der zweite Aufruf ersetzte den ersten. Jetzt wird einmal
+  vibriert: mit dem Muster des Anlasses, sonst nach der Stärke des Stoßes.
+
 ### Die ersten drei Tage
 
 Was die Vier-Wochen-Kur an den Kurtagen 1 bis 3 tut, soweit es Mechanik ist:
 der Tageskontext, aus dem Begleiter und Effekte lesen; der Sonnenstand, der
 ihm die Tageszeit gibt; die Effekt-Auswahl samt Konfetti. Das Schaufenster
-belegt es mit den drei Effekten dieser Tage (`welle`, `nachtlicht`, `regen`)
-und einem Schwein als Begleiter.
+belegte es zuerst mit den drei Effekten dieser Tage (`welle`, `nachtlicht`,
+`regen`) und einem Schwein als Begleiter. Inzwischen nimmt es das ganze
+Repertoire aus dem Kern, siehe oben.
 
 **`domaene/sonne.js`.** Aus `sonne()`, `phase()`, `nachtTiefe()`. Der Ort ist
 Konfiguration (`{lat, lon}`, wie `einrichtung.js` ihn schreibt), ohne Ort gilt

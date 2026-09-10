@@ -10,6 +10,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥚</text></svg>">
 <link rel="preload" href="/schaufenster/schriften/karla-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/schaufenster/schriften/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Erst die Module, dann die Belegung: das Schaufenster darf überschreiben. -->
+<link rel="stylesheet" href="/begleiter/begleiter.css">
+<link rel="stylesheet" href="/fest/fest.css">
 <link rel="stylesheet" href="/schaufenster/schaufenster.css">
 </head>
 <body>
@@ -59,8 +62,10 @@
   <section class="hero" id="hero" data-katze="wand stups" data-stups="reiben"></section>
 </main>
 
-<!-- Das Konfetti liegt über allem und fängt keinen Klick. -->
-<canvas id="fx" aria-hidden="true"></canvas>
+<!-- Das Konfetti liegt über allem und fängt keinen Klick. Darunter die
+     Meldung, durch die die Feier spricht. -->
+<canvas id="fx" class="fx-leinwand" aria-hidden="true"></canvas>
+<div id="meldung" role="status" aria-live="polite"></div>
 
 <script type="module" src="/schaufenster/schaufenster.js"></script>
 </body>

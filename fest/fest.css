@@ -1,0 +1,75 @@
+/* =====================================================================
+   Die Animationen von fest/ — das Stylesheet zum Modul.
+
+   Jede Klasse, die fest/*.js setzt, hat hier ihre Regel (geprüft in
+   test/klassenvertrag.test.js). Dazu die kleinen Rückmeldungen, mit denen
+   ein Renderer einen Haken quittiert: fx-pop, fx-glow, fx-huepf, fx-spark.
+
+   Farben bringt dieses Stylesheet nicht mit. Es liest die Variablen des
+   Wirts: --yolk (Akzent), --sage (erledigt), --ink und --bg (Meldung),
+   --shadow.
+
+   Einbinden: <link rel="stylesheet" href="/fest/fest.css">
+
+   Herkunft: lifetracker/public/style.css.
+   ===================================================================== */
+
+/* Die Leinwand fürs Konfetti liegt über allem und fängt keinen Klick. */
+.fx-leinwand{position:fixed;inset:0;z-index:60;pointer-events:none}
+
+/* ---- Effekte (fest/repertoire.js) ---------------------------------- */
+.fx-welle{
+  position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+  border:2px solid var(--yolk);pointer-events:none;z-index:60;
+  animation:fx-welle .9s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes fx-welle{0%{transform:scale(1);opacity:.9}100%{transform:scale(26);opacity:0}}
+
+.fx-pling{animation:fx-pling .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes fx-pling{0%,100%{transform:scale(1)}45%{transform:scale(1.9)}}
+
+.fx-glimm{animation:fx-glimm 1.6s ease-in-out}
+@keyframes fx-glimm{
+  0%,100%{box-shadow:var(--shadow, none)}
+  40%{box-shadow:0 0 0 1px color-mix(in oklab, var(--yolk) 45%, transparent),
+                0 0 26px -4px color-mix(in oklab, var(--yolk) 55%, transparent)}
+}
+
+/* ---- Die Feier (fest/feier.js, über den Wirt) ----------------------- */
+/* Der erste Haken des Tages: die Karte blitzt von links her auf. Das
+   Element braucht position:relative (oder etwas Ähnliches). */
+.fx-blitz::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(circle at 22% 50%, color-mix(in oklab,var(--sage) 35%,transparent), transparent 62%);
+  animation:fx-blitz .7s ease-out forwards;
+}
+@keyframes fx-blitz{from{opacity:.9}to{opacity:0}}
+
+/* ---- Die Meldung (fest/meldung.js) ---------------------------------- */
+.fx-meldung{
+  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;
+  transform:translate(-50%,90px);padding:9px 17px;border-radius:999px;font-size:13.5px;
+  background:var(--ink);color:var(--bg);box-shadow:var(--shadow, none);
+  white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;
+  transition:transform .26s cubic-bezier(.2,.9,.3,1);pointer-events:none;
+}
+.fx-meldung.fx-zeigt{transform:translate(-50%,0)}
+.fx-meldung.fx-warn{background:var(--flame, var(--ink))}
+
+/* ---- Rückmeldungen für den Renderer --------------------------------- */
+/* Das Kästchen springt, die Zeile glüht nach, ein Chip hüpft, eine Zelle
+   funkelt. In der App hießen sie pop, rowglow, chippop und spark. */
+.fx-pop{animation:fx-pop .42s cubic-bezier(.2,1.5,.4,1)}
+@keyframes fx-pop{
+  0%{transform:scale(1)} 35%{transform:scale(1.34) rotate(-7deg)}
+  60%{transform:scale(.94)} 100%{transform:scale(1)}
+}
+.fx-glow{animation:fx-glow .6s ease-out}
+@keyframes fx-glow{
+  0%{background:color-mix(in oklab,var(--sage) 26%,transparent)}
+  100%{background:transparent}
+}
+.fx-huepf{animation:fx-huepf .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes fx-huepf{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.fx-spark{animation:fx-spark .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes fx-spark{0%{transform:scale(1)}45%{transform:scale(1.5)}100%{transform:scale(1)}}

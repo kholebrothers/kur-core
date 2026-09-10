@@ -46,9 +46,9 @@ die Tests mit um — sie sind der Beweis, den der Kern selbst führt.
    D1. `netz/` fehlt: das Schaufenster fragt vorerst selbst nach.
 6. **`anzeige/`** und **`fest/`** — der größte Schritt, deshalb zuletzt.
    Hier entstehen die `data-katze`-Stempel als Pflicht des Renderers.
-   *Angefangen:* `fest/effekte.js` (Effekt-Auswahl, Zeremonie) und
-   `fest/konfetti.js`. Belegt ist im Schaufenster das Repertoire der ersten
-   drei Tage.
+   *`fest/` steht:* Effekt-Auswahl, Feier, Konfetti, Meldung, das
+   Repertoire der Kur als Voreinstellung und die Stylesheets zu Effekten und
+   Begleiter. `anzeige/` fehlt.
 7. **`pwa/`** — Service Worker, Manifest, Icon-Bau.
 
 Nach jedem Schritt läuft `npm test` grün.
