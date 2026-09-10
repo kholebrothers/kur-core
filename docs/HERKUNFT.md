@@ -17,9 +17,9 @@ Das ist die richtige Stelle, aber eine App könnte ihn dort einfach weglassen.
 Wenn der Kern das garantieren soll, braucht er einen Weg, eine Zusage zu
 verlangen, ohne sie zu formulieren. Das ist noch nicht entworfen.
 
-**`domaene/` ist angefangen, nicht fertig.** `einrichtung.js` steht, weil der
-Einrichtung für Erstnutzer danach verlangte. Datum und Tageswechsel, Zustand, Lauf,
-Einstellungen mit `ab`-Semantik und der Sonnenstand fehlen weiterhin —
+**`domaene/` ist angefangen, nicht fertig.** `einrichtung.js`, `datum.js` und
+`lauf.js` stehen, weil die Einrichtung und die Heldenkarte danach verlangten.
+Zustand, Einstellungen mit `ab`-Semantik und der Sonnenstand fehlen weiterhin —
 Fahrplan-Schritt 4 ist damit **nicht** erledigt. `einrichtung.js` gibt die
 `ab`-Werte heute selbst aus, statt sich auf eine Einstellungsmechanik zu
 stützen, die es noch nicht gibt; das gehört zusammengeführt, sobald sie da ist.
@@ -106,6 +106,33 @@ dieses einen Tieres aus. Ein ruhigeres Tier bräuchte andere. Nicht dringend,
 aber es ist Belegung, die als Mechanik verkleidet ist.
 
 ## Erledigt
+
+### `domaene/datum.js` und `domaene/lauf.js` — Tag, Lauf, Kette
+
+Aus `iso()`, `shift()`, `dayNumber()`, `personStreak()` und
+`kettenFenster()` in `public/app.js`. Die Semantik ist geblieben — heute
+zählt erst, wenn etwas drin steht; ein einzelner Leertag beendet den Lauf
+nicht, zwei schon —, generalisiert ist das `dabei`: jede Funktion bekommt
+`dabei(tag) → bool` und weiß nicht, ob dafür Häkchen, Mengen oder sonst etwas
+zählen.
+
+Zwei Dinge sind anders als in der App, beide mit Absicht:
+
+- **Die Leiter beginnt bei 1.** In der App war sie `[5, 8, 13, 21, 34]`; am
+  ersten Tag standen vier leere Punkte neben einem vollen, bevor überhaupt
+  etwas war. Jetzt ist sie die Fibonacci-Reihe ab 1 — 1, 2, 3, 5, 8, 13, 21,
+  34 — und am ersten Tag ist genau ein Punkt zu sehen. Die Leiter ist
+  austauschbar; die Voreinstellung endet bei 34, eine Stufe über den 28
+  Tagen der Kur.
+- **Die Anmeldung zählt.** Der Tag der Unterschrift ist ein Tag dabei.
+  `mitUnterschrift()` baut das in jedes `dabei` ein, ohne neuen
+  Datenschlüssel: `pledge` steht mit seinem `ab` schon in D1. Die App zählt
+  den Tag der Anmeldung heute nicht — bei der Umstellung in Schritt 8 ändert
+  sich dort also ein sichtbarer Wert.
+
+Nebenbei gefunden: `einrichtung.js` nahm als Vorgabe für „heute" UTC. Zwischen
+Mitternacht und zwei Uhr in Berlin war das der Vortag. `datum.js` rechnet
+lokal, wie die App es immer getan hat.
 
 ### `domaene/einrichtung.js` — die Einrichtung
 

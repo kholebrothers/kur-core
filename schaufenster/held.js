@@ -41,7 +41,6 @@ function zahl(n, an) {
  */
 export function einrichten(held) {
   const ablauf = erzeugeEinrichtung({
-    heute: () => new Date().toISOString().slice(0, 10),
     /* Der Ort wird gesetzt, nicht gefragt. Eine echte App fragte das
        Betriebssystem; das Schaufenster nimmt die Vorgabe der Kur. */
     ort: () => ({lat: 52.52, lon: 13.405, name: "Berlin"})
@@ -106,8 +105,14 @@ export function einrichten(held) {
       knopf.addEventListener("click", () => {
         ablauf.setzen("unterschrift", name);
         if (!ablauf.weiter()) return;
-        held.classList.remove("neu");
-        fertig(ablauf.ergebnis());
+        /* Nicht sofort umschalten. Erst geht der Knopf, dann füllt sich der
+           Punkt — ein Ja soll einen Moment haben, keinen Seitenwechsel. */
+        knopf.disabled = true;
+        held.querySelector(".tun").classList.add("geht");
+        setTimeout(() => {
+          held.classList.remove("neu");
+          fertig(ablauf.ergebnis());
+        }, 320);
       });
       const zurueck = el("button", "leise", ["Nicht " + name + "?"]);
       zurueck.type = "button";
@@ -125,43 +130,49 @@ export function einrichten(held) {
   });
 }
 
-/* Es geht um Dranbleiben, nicht um Menge: ab der ersten Kleinigkeit zählt
-   der Tag, alles weitere ist Zugabe. (Die Sätze stammen aus lifetracker.) */
-function tagLine(done, st) {
-  if (!done) return st >= 1 ? "Eine Kleinigkeit hält die Kette." : "Eine Kleinigkeit, und der Tag zählt.";
-  if (st >= 2) return "Der Tag zählt. " + st + " am Stück.";
-  return "Der Tag zählt.";
-}
-function tagSub(done) {
-  if (!done) return "Alles freiwillig. Nichts muss.";
-  const wort = done === 1 ? "eine Kleinigkeit" : done + " Kleinigkeiten";
-  return "Heute " + wort + " — alles weitere ist Zugabe.";
+/* Es geht um Dranbleiben, nicht um Menge: sobald etwas da ist, zählt der
+   Tag, alles weitere ist Zugabe. Die Sätze stammen aus lifetracker; dazu
+   kommt der erste Tag, an dem die Anmeldung schon gezählt hat. */
+function zeile(z) {
+  if (z.heuteDabei) {
+    if (z.tagNr === 1) return ["Der Tag zählt.", "Du bist dabei — alles weitere ist Zugabe."];
+    if (z.lauf >= 2) return ["Der Tag zählt. " + z.lauf + " am Stück.", "Alles weitere ist Zugabe."];
+    return ["Der Tag zählt.", "Alles weitere ist Zugabe."];
+  }
+  if (z.gesternLeer && z.lauf >= 1)
+    return ["Gestern war frei. Heute reicht wieder eine Kleinigkeit.", "Alles freiwillig. Nichts muss."];
+  if (z.lauf >= 1) return ["Eine Kleinigkeit hält die Kette.", "Alles freiwillig. Nichts muss."];
+  return ["Eine Kleinigkeit, und der Tag zählt.", "Alles freiwillig. Nichts muss."];
 }
 
 /**
- * Die Heldenkarte, wie sie nach der Einrichtung immer aussieht.
- * @param {object} z  {st, done, kette: [bool], farbe}
+ * Die Heldenkarte, wie sie nach der Einrichtung aussieht.
+ * @param {object} z  {lauf, tagNr, heuteDabei, gesternLeer, kette, farbe, frisch}
+ *   kette: aus domaene/lauf.js — [{tag, dabei, heute}], heute zuerst.
+ *   frisch: gerade eben angemeldet; der erste Punkt füllt sich sichtbar.
  */
 export function zeichneHeld(held, z) {
-  const dabei = z.kette.filter(Boolean).length;
-  const sub = el("span", "sub", [
-    el("span", "", [tagSub(z.done)]),
-    el("span", "sieben", [dabei + " von " + z.kette.length + " Tagen"])
-  ]);
-  /* Heute steht vorn, die Kette läuft von dort rückwärts — der Punkt, der
-     sich heute füllt, ist immer an derselben Stelle. */
-  const kette = el("div", "chain", z.kette.map((voll, i) => {
-    const d = el("span", "dot" + (voll ? " voll" : "") + (i === 0 ? " heute" : ""));
-    if (voll) d.style.background = z.farbe;
+  const [line, text] = zeile(z);
+  const dabei = z.kette.filter((p) => p.dabei).length;
+  const sub = el("span", "sub", [el("span", "", [text])]);
+  /* Die Zählung erst, wenn es etwas zu zählen gibt. "1 von 1 Tag" ist
+     keine Auskunft. */
+  if (z.kette.length > 1)
+    sub.append(el("span", "sieben", [dabei + " von " + z.kette.length + " Tagen"]));
+
+  const kette = el("div", "chain", z.kette.map((p) => {
+    const d = el("span", "dot" + (p.dabei ? " voll" : "") + (p.heute ? " heute" : "")
+      + (p.heute && z.frisch ? " pling" : ""));
+    if (p.dabei) d.style.background = z.farbe;
     return d;
   }));
   kette.setAttribute("role", "img");
-  kette.setAttribute("aria-label", "Letzte " + z.kette.length + " Tage, heute zuerst: "
-    + z.kette.map((v) => (v ? "dabei" : "nicht")).join(", "));
+  kette.setAttribute("aria-label", z.kette.length === 1
+    ? "Heute: " + (z.kette[0].dabei ? "dabei" : "noch offen")
+    : "Letzte " + z.kette.length + " Tage, heute zuerst: "
+      + z.kette.map((p) => (p.dabei ? "dabei" : "nicht")).join(", "));
 
-  held.replaceChildren(
-    zahl(z.st, z.st > 0),
-    el("div", "txt", [el("span", "line", [tagLine(z.done, z.st)]), sub]),
-    kette
-  );
+  const zahlEl = zahl(z.lauf, z.lauf > 0);
+  if (z.frisch) zahlEl.classList.add("pling");
+  held.replaceChildren(zahlEl, el("div", "txt", [el("span", "line", [line]), sub]), kette);
 }

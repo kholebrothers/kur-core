@@ -33,6 +33,8 @@
    D1 stehen. Umbenannt wird nur, was im Quelltext lebt.
    ===================================================================== */
 
+import { heute as heuteLokal } from "./datum.js";
+
 /** Die Schritte, in dieser Reihenfolge. */
 export const SCHRITTE = ["name", "vorsatz"];
 
@@ -46,7 +48,7 @@ const NAME_MAX = 24;
 
 /**
  * @param {object} [o]
- * @param {function} [o.heute]       () → "JJJJ-MM-TT". Voreingestellt: heute.
+ * @param {function} [o.heute]       () → "JJJJ-MM-TT". Voreingestellt: heute, lokal.
  * @param {function} [o.ort]         () → {lat, lon} oder null.
  * @param {function} [o.pruefeName]  (name) → null oder ein Fehlerschlüssel.
  *                                   Ob ein Name schon vergeben ist, weiß nur
@@ -56,7 +58,9 @@ const NAME_MAX = 24;
  */
 export function erzeugeEinrichtung(o) {
   o = o || {};
-  const heute = o.heute || (() => new Date().toISOString().slice(0, 10));
+  /* Lokal, nicht UTC — sonst ist zwischen Mitternacht und zwei Uhr in Berlin
+     "heute" noch gestern. Siehe datum.js. */
+  const heute = o.heute || (() => heuteLokal());
   const ortVon = o.ort || (() => null);
   const pruefeName = o.pruefeName || (() => null);
   const strenge = o.unterschrift || UNTERSCHRIFT;

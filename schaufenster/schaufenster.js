@@ -1,243 +1,117 @@
 /* =====================================================================
    Das Schaufenster — BELEGUNG, kein Kerninhalt.
 
-   Eine kleine Wirtsanwendung nach dem Vorbild der Vier-Wochen-Kur. Sie
-   steht hier, weil ein Kern ohne laufende Instanz eine Behauptung ist:
-   `npm test` beweist die Mechanik, aber nicht, dass die Module im Browser
-   ohne Bundler zusammenfinden.
+   Eine Wirtsanwendung nach dem Vorbild der Vier-Wochen-Kur, die mit dem
+   Kern mitwächst. Im Moment ist das: ein Kopf und eine Heldenkarte. Wer
+   neu ist, wird in der Karte eingerichtet; danach zeigt sie den Lauf.
 
-   Was sie zeigt, ist genau die Naht:
-
-     - Sie stempelt das Gelände (`data-katze`), statt dass der Kern ihre
-       Klassennamen kennt.
-     - Sie reicht Silhouette, Sätze und Tageskontext hinein.
-     - Sie führt die Einrichtung über den Ablauf aus `domaene/`, aber mit
-       ihren eigenen Worten, in ihrer eigenen Heldenkarte.
+   Die Zahlen sind echt — gerechnet aus dem, was gespeichert ist, mit
+   `domaene/lauf.js`, nicht ausgedacht. Gespeichert wird vorerst in diesem
+   Browser; einen Server hat der Kern noch nicht (Fahrplan-Schritt 5).
 
    Der Kern importiert von hier nichts. Diese Datei importiert ihn.
    ===================================================================== */
 
-import { erzeugeBegleiter } from "../begleiter/begleiter.js";
-import { KATZE } from "../test/beispiel/katze.js";
-import { SAETZE } from "../test/beispiel/saetze.js";
+import { heute, verschiebe, tagNummer } from "../domaene/datum.js";
+import { lauf, kette, mitUnterschrift } from "../domaene/lauf.js";
 import { einrichten, zeichneHeld } from "./held.js";
 
 window.__gestartet = true;
 
 const $ = (id) => document.getElementById(id);
-
-/* ---- Die Belegung dieser Seite ----------------------------------- */
-
-const KLEINIGKEITEN = [
-  {id: "wasser",  name: "Ein Glas warmes Wasser", wann: "morgen"},
-  {id: "luft",    name: "Kurz vor die Tür",       wann: "tag"},
-  {id: "strecke", name: "Einmal strecken",        wann: "tag"},
-  {id: "lesen",   name: "Zehn Seiten lesen",      wann: "abend"},
-  {id: "satz",    name: "Ein Satz zum Tag",       wann: "abend"},
-  {id: "licht",   name: "Bildschirm aus",         wann: "nacht"}
-];
 const FARBE = "#43724D";                 // die eine Person dieser Seite
+const SPEICHER = "schaufenster.kur";
 
-const zustand = {tag: 1, phase: "tag", erledigt: new Set(), ich: null};
-const SPEICHER = "schaufenster.einrichtung";
+/* ---- Speicher ----------------------------------------------------- */
+/* Er kann schon beim Hinsehen werfen — in einem privaten Fenster oder wenn
+   der Browser Websitedaten sperrt. Dann eben nur für diesen Besuch. */
+function speicher() {
+  try { const s = window.localStorage; s.getItem("x"); return s; } catch (e) { return null; }
+}
+function laden() {
+  try { const s = speicher(); return s ? JSON.parse(s.getItem(SPEICHER) || "null") : null; }
+  catch (e) { return null; }
+}
+function sichern(daten) {
+  try { const s = speicher(); if (s) s.setItem(SPEICHER, JSON.stringify(daten)); } catch (e) {}
+}
 
-/* Der Begleiter entsteht erst nach dem Ja — so hält es auch die App. Alles,
-   was vorher schon auf ihn zeigt, muss mit "noch nicht da" leben können. */
-let begleiter = null;
+/* Was die Einrichtung ergab, so abgelegt, wie D1 es ablegen würde:
+   Einstellungen mit Wert und `ab`, dazu ein Log je Tag. */
+function ablegen(ergebnis) {
+  const daten = {person: ergebnis.person, einstellungen: {}, log: {}};
+  for (const e of ergebnis.einstellungen) daten.einstellungen[e.schluessel] = {wert: e.wert, ab: e.ab};
+  sichern(daten);
+  return daten;
+}
 
-/* ---- Der Tageskontext, den der Kern bekommt ----------------------- */
-function kontext() {
-  if (!zustand.ich) return null;
-  const offen = KLEINIGKEITEN.filter((h) => !zustand.erledigt.has(h.id));
-  const passend = offen.filter((h) => h.wann === zustand.phase);
-  const v = (passend.length ? passend : offen)[0] || null;
-  const n = zustand.erledigt.size;
+/* ---- Was die Karte zeigt ------------------------------------------ */
+function zahlen(daten, frisch) {
+  const t = heute();
+  const pledge = daten.einstellungen.pledge;
+  /* Dabei ist, wer an dem Tag etwas im Log hat — und der Tag der
+     Unterschrift zählt immer. Die Regel steht im Kern, nicht hier. */
+  const dabei = mitUnterschrift((tag) => !!daten.log[tag], pledge && pledge.ab);
   return {
-    tag: Math.max(1, zustand.tag),
-    st: n ? 1 : 0,
-    n,
-    best: 1,
-    name: zustand.ich.person.name,
-    p: zustand.phase,
-    gesternLeer: false,
-    tiefe: zustand.phase === "nacht" ? 0.6 : 0,
-    v,
-    vtext: v ? " Wie wär's mit „" + v.name + "“?" : ""
+    lauf: lauf(dabei, t),
+    tagNr: tagNummer(daten.einstellungen.start.wert, t),
+    heuteDabei: dabei(t),
+    gesternLeer: !dabei(verschiebe(t, -1)),
+    kette: kette(dabei, t),
+    farbe: FARBE,
+    frisch
   };
 }
 
-/* ---- Wirkung, die dem Wirt gehört --------------------------------- */
-const wirt = {
-  css: (name) =>
-    getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#333",
-  buzz: (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} },
-  burst: (el, was) => funken(el, was.stufe >= 3 ? "♥" : "✦"),
-  rain: () => { for (let i = 0; i < 5; i++) setTimeout(() => funken($("hero"), "✦"), i * 130); }
-};
-
-function funken(el, zeichen) {
-  const r = el.getBoundingClientRect();
-  for (let i = 0; i < 9; i++) {
-    const f = document.createElement("span");
-    f.className = "funke";
-    f.textContent = zeichen;
-    f.style.left = (r.left + r.width * (0.2 + Math.random() * 0.6)) + "px";
-    f.style.top = (r.top + r.height / 2) + "px";
-    f.style.setProperty("--dx", (Math.random() * 120 - 60).toFixed(0) + "px");
-    f.style.setProperty("--dy", (-30 - Math.random() * 70).toFixed(0) + "px");
-    document.body.appendChild(f);
-    setTimeout(() => f.remove(), 900);
-  }
-}
-
-/* ---- Die Liste ------------------------------------------------------ */
-/* Hier fällt die Pflicht an, die der README beim Namen nennt: wer den
-   Renderer stellt, stempelt das Gelände. */
-KLEINIGKEITEN.forEach((h) => {
-  const zeile = document.createElement("label");
-  zeile.className = "row";
-  zeile.dataset.katze = "weg stups";       // Oberkante ist Weg, und antippbar
-  zeile.dataset.stups = "tippen";
-
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.className = "check";
-  box.dataset.katze = "punkt";             // hierhin tippt die Pfote
-  box.addEventListener("change", () => {
-    if (box.checked) zustand.erledigt.add(h.id); else zustand.erledigt.delete(h.id);
-    zeile.classList.toggle("done", box.checked);
-    stand();
-    if (box.checked && begleiter) begleiter.cheer(zustand.erledigt.size, zeile);
-  });
-
-  const text = document.createElement("span");
-  text.className = "nm";
-  text.textContent = h.name;
-
-  zeile.append(box, text);
-  $("kleinigkeiten").appendChild(zeile);
-});
-
-/* ---- Kopf und Held nachziehen ------------------------------------- */
 function initialen(name) {
   const t = name.trim().split(/\s+/);
   return (t[0][0] + (t[1] ? t[1][0] : "")).toUpperCase();
 }
 
-function stand() {
-  $("tag-kopf").textContent = "Tag " + zustand.tag;
-  if (!zustand.ich) return;
-  const n = zustand.erledigt.size, st = n ? 1 : 0;
-
-  $("flamme").hidden = !st;
-  $("flamme-n").textContent = st;
+function kopf(daten, z) {
+  $("tag-kopf").textContent = "Tag " + z.tagNr;
+  $("flamme").hidden = !z.lauf;
+  $("flamme-n").textContent = z.lauf;
   const av = $("avatar");
-  av.hidden = false;
   /* Der Ring nimmt die Farbe über currentColor; die Initialen stehen deshalb
      in einem eigenen Element, sonst hätten sie dieselbe Farbe wie der Grund. */
   const ini = document.createElement("span");
-  ini.textContent = initialen(zustand.ich.person.name);
+  ini.textContent = initialen(daten.person.name);
   av.replaceChildren(ini);
   av.style.background = FARBE;
   av.style.color = FARBE;
-
-  const kette = Array.from({length: 7}, (_, i) => i === 0 && n > 0);
-  zeichneHeld($("hero"), {st, done: n, kette, farbe: FARBE});
-  $("stufe").textContent = begleiter ? begleiter.stufe() : 0;
+  av.setAttribute("aria-label", daten.person.name);
+  av.hidden = false;
 }
 
-/* ---- Die Regler ------------------------------------------------------ */
-$("tag").addEventListener("input", (ev) => { zustand.tag = +ev.target.value; stand(); });
-$("phase").addEventListener("change", (ev) => {
-  zustand.phase = ev.target.value;
-  document.documentElement.dataset.phase = zustand.phase;
-  stand();
-});
-
-/* ---- Gemerkt, was die Einrichtung ergab ---------------------------- */
-/* Der Ablauf im Kern schreibt nichts, er sagt nur, was zu schreiben wäre.
-   Hier ist "schreiben" der localStorage; in einer echten App wäre es D1. */
-function speicherOderNichts() {
-  try { const s = window.localStorage; s.getItem("x"); return s; } catch (e) { return null; }
-}
-function gemerkt() {
-  const s = speicherOderNichts();
-  try { return s ? JSON.parse(s.getItem(SPEICHER) || "null") : null; } catch (e) { return null; }
-}
-function merken(ergebnis) {
-  const abgelegt = {person: ergebnis.person, einstellungen: {}};
-  for (const e of ergebnis.einstellungen) abgelegt.einstellungen[e.schluessel] = {wert: e.wert, ab: e.ab};
-  const s = speicherOderNichts();
-  try { if (s) s.setItem(SPEICHER, JSON.stringify(abgelegt)); } catch (e) {}
-  return abgelegt;
-}
-
-function begleiterBauen() {
-  begleiter = erzeugeBegleiter({
-    id: "cat",                    // damit das Stylesheet dieser Seite greift
-    silhouette: KATZE,
-    texte: SAETZE,
-    kontext,
-    wirt,
-    praefix: "schaufenster.",     // eigener Speicher, nicht der einer App
-    speicher: speicherOderNichts(),
-    beobachten: $("seite")
-  });
-  /* Der Knopf im Begleiter trägt kein Etikett, weil der Kern keinen Text
-     besitzt. Also gibt der Wirt ihm eines. */
-  begleiter.element.querySelector(".cat-btn")
-    .setAttribute("aria-label", "Die Katze streicheln");
-}
-
-/* ---- Und los ------------------------------------------------------- */
+/* ---- Und los ------------------------------------------------------ */
 (async function los() {
-  stand();
-  zustand.ich = gemerkt();
-  const neu = !zustand.ich;
-  if (neu) {
-    zustand.ich = merken(await einrichten($("hero")));
-    wirt.rain();
+  let daten = laden();
+  if (!daten) {
+    daten = ablegen(await einrichten($("hero")));
+    const z = zahlen(daten, true);
+    zeichneHeld($("hero"), z);
+    /* Der Kopf kommt einen Moment später. Erst füllt sich der Punkt, dann
+       steht oben, wer da ist — nacheinander, nicht alles auf einmal. */
+    setTimeout(() => kopf(daten, z), 900);
+    return;
   }
-  $("rest").hidden = false;
-  stand();
-  try {
-    begleiterBauen();
-    begleiter.start();
-    stand();
-    const name = zustand.ich.person.name;
-    setTimeout(() => begleiter.say(neu ? "Hallo, " + name + ". Ich bin auch dabei." : "Da bist du ja, " + name + ".", 4200), 2200);
-  } catch (e) {
-    /* Ohne Begleiter ist die Seite ärmer, aber nicht kaputt. */
-    window.__fehlerZeigen && window.__fehlerZeigen(e);
-  }
+  const z = zahlen(daten, false);
+  zeichneHeld($("hero"), z);
+  kopf(daten, z);
 })().catch((e) => window.__fehlerZeigen && window.__fehlerZeigen(e));
 
-/* Noch einmal neu — sonst wäre die Einrichtung nach dem ersten Besuch nicht
-   mehr zu sehen, und genau die soll dieses Schaufenster ja zeigen. */
+/* Neu anfangen versteckt sich hinter dem eigenen Kreis: einmal tippen
+   zeigt es, ein zweites Mal auf den Knopf löscht. Kein Dialog. */
+$("avatar").addEventListener("click", () => {
+  const offen = $("neu").hidden;
+  $("neu").hidden = !offen;
+  $("avatar").setAttribute("aria-expanded", String(offen));
+});
 $("neu").addEventListener("click", () => {
-  const s = speicherOderNichts();
-  try { if (s) s.removeItem(SPEICHER); } catch (e) {}
+  try { const s = speicher(); if (s) s.removeItem(SPEICHER); } catch (e) {}
   location.reload();
 });
-
-/* Zum Zusehen: die Landschaft einblenden, wie der Begleiter sie liest.
-   Das SVG kennt kein .hidden — also über das Attribut. */
-const sicht = $("sicht");
-let zeigen = false;
-$("brille").addEventListener("click", (ev) => {
-  zeigen = !zeigen;
-  ev.currentTarget.setAttribute("aria-pressed", String(zeigen));
-  sicht.toggleAttribute("hidden", !zeigen);
-});
-(function zeichneLandschaft() {
-  requestAnimationFrame(zeichneLandschaft);
-  if (!zeigen || !begleiter) return;
-  const {kanten, waende} = begleiter.welt.landschaft();
-  sicht.setAttribute("viewBox", "0 0 " + innerWidth + " " + innerHeight);
-  sicht.innerHTML =
-    kanten.map((k) => `<line x1="${k.x1}" y1="${k.y}" x2="${k.x2}" y2="${k.y}" class="weg"/>`).join("") +
-    waende.map((w) => `<line x1="${w.x}" y1="${w.y1}" x2="${w.x}" y2="${w.y2}" class="wand"/>`).join("");
-})();
 
 /* Der Kopf bekommt beim Scrollen eine Linie, wie in der App. */
 addEventListener("scroll", () => $("top").classList.toggle("stuck", scrollY > 4), {passive: true});

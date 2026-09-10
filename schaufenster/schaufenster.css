@@ -1,8 +1,8 @@
 /* Schaufenster — BELEGUNG, kein Kerninhalt.
    Aussehen nach dem Vorbild der Vier-Wochen-Kur (lifetracker/public/style.css):
    dieselbe Palette, dieselben Schriften, derselbe Kopf, dieselbe Heldenkarte.
-   Was der Kern davon braucht, sind nur die Variablen --cat-* und die Klassen,
-   die er selbst setzt — ganz unten. */
+   Die Variablen --cat-* stehen schon da, für den Tag, an dem der Begleiter
+   hier einzieht; seine Klassen kommen mit ihm. */
 
 @font-face{font-family:'Fraunces';font-style:normal;font-weight:400 700;font-display:swap;
   src:url(/schaufenster/schriften/fraunces-latin.woff2) format('woff2');
@@ -61,10 +61,9 @@ code{font-size:.92em}
 
 .wrap{
   max-width:640px;margin:0 auto;
-  padding:12px 16px calc(120px + env(safe-area-inset-bottom));
+  padding:12px 16px calc(48px + env(safe-area-inset-bottom));
   display:flex;flex-direction:column;gap:20px;
 }
-#rest{display:flex;flex-direction:column;gap:20px;animation:auftauchen .5s ease-out}
 
 /* ---- Kopf ---- */
 .top{
@@ -82,7 +81,8 @@ code{font-size:.92em}
 }
 .top .mark .day{font-family:Karla,sans-serif;font-size:12px;font-weight:700;color:var(--muted);
   letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-.top .flame{
+.top .mark .day:empty{display:none}
+.top .flame{animation:auftauchen .4s ease-out;
   display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;
   color:var(--flame);font-variant-numeric:tabular-nums;
   padding:5px 11px;border-radius:999px;background:color-mix(in oklab,var(--flame) 12%,transparent);
@@ -147,100 +147,19 @@ code{font-size:.92em}
 .hero.panne pre{white-space:pre-wrap;word-break:break-word;font-size:12px;margin:10px 0 0;
   padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 
-/* ---- Gruppen und Karten ---- */
-.group h2{
-  font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--muted);margin:0 0 8px 4px;
-}
-.card{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
-  box-shadow:var(--shadow);padding:6px;
-}
-.card.text{padding:16px;font-size:14.5px}
-.card.text p{margin:0 0 12px}
-.card.text .klein{margin:12px 0 0;font-size:13px;color:var(--muted)}
-.row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;cursor:pointer}
-.row + .row{border-top:1px solid var(--line);border-radius:0}
-.row .check{width:22px;height:22px;margin:0;accent-color:var(--sage);flex:0 0 auto}
-.row.done .nm{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
-.heat{padding:14px}
-.gitter{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.feld{aspect-ratio:1;border-radius:6px;background:var(--surface-2)}
-.feld:nth-child(3n){background:color-mix(in oklab,var(--sage) 45%,var(--surface-2))}
-.feld:nth-child(5n){background:var(--sage)}
-
-.regler{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:13.5px}
-.regler label{display:flex;align-items:center;gap:8px}
-.regler input[type=range]{width:140px;accent-color:var(--sage)}
-.regler select{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit}
-.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.chip-knopf{font-size:13px;padding:6px 12px;border-radius:999px;background:var(--surface-2)}
-.chip-knopf[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-
-/* Die Landschaft, wie der Begleiter sie liest. */
-#sicht{position:fixed;inset:0;pointer-events:none;z-index:60}
-#sicht .weg{stroke:var(--berry);stroke-width:2;stroke-dasharray:5 4;opacity:.75}
-#sicht .wand{stroke:var(--yolk);stroke-width:2;opacity:.75}
-
 @keyframes auftauchen{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes wackel{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
-/* ================================================================
-   Ab hier: der Vertrag mit dem Kern. Diese Klassen setzt er, dieses
-   Stylesheet bedient sie. Wer anzeige/ ersetzt, erbt genau das.
-   ================================================================ */
-#cat{
-  position:fixed;left:0;top:0;z-index:45;pointer-events:none;
-  width:72px;height:56px;
-  transition:transform .9s cubic-bezier(.33,.9,.35,1);
-  will-change:transform;transform-origin:50% 100%;
+/* Das Ja: erst geht der Knopf, dann füllt sich der Punkt, dann steht die Zahl. */
+.hero .tun{transition:opacity .3s ease, transform .3s ease}
+.hero .tun.geht{opacity:0;transform:translateY(4px)}
+.hero .dot.pling{animation:pling .7s cubic-bezier(.2,1.6,.4,1) .15s both}
+.hero .streak.pling .n{animation:zahl .6s ease-out .45s both}
+@keyframes pling{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.5);opacity:1}100%{transform:scale(1)}}
+@keyframes zahl{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Neu anfangen wohnt hinter dem eigenen Kreis. */
+.neu-anfangen{
+  font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;
+  background:var(--surface-2);color:var(--muted);animation:auftauchen .2s ease-out;
 }
-#cat.flip{scale:-1 1}
-.cat-btn{pointer-events:none;position:relative;display:block;width:72px;height:56px;padding:0;overflow:visible}
-.cat-canvas{position:absolute;left:0;bottom:-1px;display:block;image-rendering:pixelated;pointer-events:none}
-
-#cat.is-hop .cat-canvas{animation:cathop .6s cubic-bezier(.3,1.5,.4,1)}
-#cat.is-purr .cat-canvas{animation:catpurr .5s ease-in-out 3}
-#cat.is-roll .cat-canvas{animation:catroll 1.4s ease-in-out}
-#cat.is-chase .cat-canvas{animation:catchase 1.6s linear}
-#cat.is-loaf .cat-canvas{transform:translateY(4px)}
-#cat.is-tailplay .cat-canvas{animation:tailplay 1.05s ease-in-out infinite}
-#cat.is-pounce .cat-canvas{animation:pounce .78s cubic-bezier(.3,1.4,.4,1)}
-#cat.is-knead .cat-canvas{animation:catpurr .52s ease-in-out infinite}
-#cat.is-belly .cat-canvas{animation:belly .7s cubic-bezier(.3,1.3,.4,1) forwards}
-#cat.is-sleep .cat-canvas{transform:translateY(5px)}
-#cat.is-peek-l .cat-canvas{transform:rotate(9deg)}
-#cat.is-peek-r .cat-canvas{transform:rotate(-9deg)}
-@keyframes cathop{0%{transform:translateY(0)}40%{transform:translateY(-16px)}100%{transform:translateY(0)}}
-@keyframes catpurr{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-@keyframes catroll{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(180deg) translateY(6px)}}
-@keyframes catchase{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
-@keyframes tailplay{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
-@keyframes pounce{0%{transform:translateY(0) scaleY(1)}28%{transform:translateY(4px) scaleY(.84)}62%{transform:translateY(-15px) scaleY(1.1)}100%{transform:translateY(0) scaleY(1)}}
-@keyframes belly{0%{transform:rotate(0) translateY(0)}100%{transform:rotate(166deg) translateY(-5px)}}
-
-.cat-say{
-  position:absolute;left:50%;bottom:56px;transform:translate(-50%,6px);
-  min-width:120px;max-width:min(240px,60vw);
-  background:var(--ink);color:var(--bg);padding:9px 12px;border-radius:12px;
-  font-size:12.5px;line-height:1.35;text-align:center;
-  opacity:0;transition:opacity .24s, transform .24s;pointer-events:none;
-}
-.cat-say.show{opacity:1;transform:translate(-50%,0)}
-.cat-say::after{content:"";position:absolute;left:calc(50% + var(--arrow, 0px));top:100%;margin-left:-5px;
-  border:5px solid transparent;border-top-color:var(--ink)}
-
-body.katz-verdeckt #cat{z-index:0}
-body.katz-verdeckt .card, body.katz-verdeckt .hero{position:relative;z-index:1}
-@keyframes katzTapp{0%{transform:translateX(0)}30%{transform:translateX(3px)}62%{transform:translateX(-2px)}100%{transform:translateX(0)}}
-.katz-tapp{animation:katzTapp .48s ease-out}
-@keyframes katzTipp{0%{transform:scale(1)}38%{transform:scale(.84) rotate(-7deg)}100%{transform:scale(1)}}
-.katz-tipp{animation:katzTipp .48s cubic-bezier(.2,1.5,.4,1)}
-@keyframes katzReib{0%{transform:rotate(0)}32%{transform:rotate(.45deg)}68%{transform:rotate(-.3deg)}100%{transform:rotate(0)}}
-.katz-reib{animation:katzReib 1.5s ease-in-out}
-@keyframes katzSchubs{0%{transform:translate(0,0)}34%{transform:translate(4px,-3px) rotate(3deg)}100%{transform:translate(0,0)}}
-.katz-schubs{animation:katzSchubs .56s cubic-bezier(.3,1.4,.4,1)}
-
-/* Effekte gehören dem Wirt, nicht dem Kern. */
-.funke{position:fixed;pointer-events:none;z-index:70;font-size:14px;color:var(--flame);animation:funke .9s ease-out forwards}
-@keyframes funke{0%{transform:translate(-50%,-50%) scale(.6);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}}

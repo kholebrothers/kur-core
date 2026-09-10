@@ -9,11 +9,10 @@ Der Kern besitzt die **Mechanik**. Eine App besitzt ihre **Belegung**.
     kur-core/            Mechanik   — kennt keine Häkchen, keine Texte, kein Tier
     vier-wochen-kur/     Belegung   — Habits, Texte, Effekte, Begleiter-Sätze, eigene D1
 
-> **Stand: `begleiter/` steht, dazu die Einrichtung.** Fahrplan-Schritt 3 ist
-> erledigt — der Begleiter läuft hier, mit seiner Konformitätssuite und ohne
-> Kenntnis irgendeiner App. Aus Schritt 4 ist `domaene/einrichtung.js`
-> vorgezogen: der Ablauf, den ein Erstnutzer durchläuft. Alles andere ist noch
-> Gerüst. Was der Kern werden soll,
+> **Stand: `begleiter/` steht, `domaene/` hat angefangen.** Fahrplan-Schritt 3
+> ist erledigt — der Begleiter läuft hier, mit seiner Konformitätssuite und
+> ohne Kenntnis irgendeiner App. Aus Schritt 4 stehen Datum, Lauf und Kette
+> und die Einrichtung für Erstnutzer. Alles andere ist noch Gerüst. Was der Kern werden soll,
 > steht in diesem Dokument; wann was herkommt, in [FAHRPLAN.md](FAHRPLAN.md);
 > woher es stammt und was daran noch app-spezifisch ist, in
 > [docs/HERKUNFT.md](docs/HERKUNFT.md).
@@ -86,15 +85,19 @@ Zwei Zusagen gelten und werden vom Kern getestet, nicht von der App:
 
     https://kur-core.khole.workers.dev
 
-Der Begleiter, live, auf einer Seite, die nichts kann außer ihn auszustellen.
-Sie liegt in `schaufenster/` und ist **Belegung**: sie stempelt das Gelände,
-reicht Silhouette, Sätze und Tageskontext hinein und besitzt jeden Text und
-jede Farbe dort. Der Kern kennt nichts davon.
+Eine Wirtsanwendung nach dem Vorbild der Vier-Wochen-Kur, die mit dem Kern
+mitwächst. Im Moment: ein Kopf und eine Heldenkarte. Wer neu ist, wird **in
+der Karte** eingerichtet — Name, dann das eine Ja —, und dieselbe Karte zeigt
+danach den Lauf. Der Tag der Anmeldung zählt schon; die Kette beginnt mit
+einem vollen Punkt und wächst auf der Fibonacci-Leiter.
 
-Der Sinn ist nicht die Schauseite, sondern der Beweis: `npm test` zeigt, dass
-die Mechanik stimmt, aber nicht, dass die Module ohne Bundler im Browser
-zusammenfinden. Der Quelltext auf dieser Seite ist Zeile für Zeile der aus dem
-Git — es gibt keine zweite Fassung, die abweichen könnte.
+Die Zahlen sind echt, gerechnet mit `domaene/lauf.js` aus dem, was
+gespeichert ist — vorerst im Browser, weil der Kern noch keinen Server hat.
+Der Begleiter ist noch nicht eingezogen, obwohl `begleiter/` fertig ist.
+
+Die Seite liegt in `schaufenster/` und ist **Belegung**: jedes Wort und jede
+Farbe gehört ihr, der Kern kennt nichts davon. Der Quelltext auf der Seite ist
+Zeile für Zeile der aus dem Git — es gibt keine zweite Fassung.
 
 Der Worker dahinter (`server/worker.js`) liefert vorerst nur Dateien aus.
 Schema, Wertevertrag und `/api/state` sind Fahrplan-Schritt 5 und stehen noch

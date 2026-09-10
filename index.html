@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kur — @kur/core</title>
-<meta name="description" content="Der Kern der Vier-Wochen-Kur, live. Native ES-Module, kein Bundler, kein Build-Schritt.">
+<meta name="description" content="Jeden Tag ein bisschen.">
 <meta name="theme-color" content="#F4F5F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101208" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥚</text></svg>">
@@ -44,78 +44,22 @@
 
 <header class="top" id="top">
   <div class="top-in">
-    <div class="mark">Kur<span class="day" id="tag-kopf">Tag 1</span></div>
+    <div class="mark">Kur<span class="day" id="tag-kopf"></span></div>
     <div class="flame" id="flamme" hidden>
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2s1.2 3.2-1.4 5.9C8 10.6 6 12.4 6 15a6 6 0 0 0 12 0c0-2.2-1.1-3.7-2-5-.5 1-1.2 1.6-2 1.6 1-3.6-1-8-2-9.6z"/></svg>
       <span id="flamme-n">0</span>
     </div>
-    <span class="avatar" id="avatar" hidden></span>
+    <button class="neu-anfangen" id="neu" type="button" hidden>Neu anfangen</button>
+    <button class="avatar" id="avatar" type="button" aria-label="Du" aria-expanded="false" hidden></button>
   </div>
 </header>
 
 <main class="wrap" id="seite">
-  <!-- Die Heldenkarte. Für Neue ist sie die Einrichtung. -->
+  <!-- Die Heldenkarte. Für Neue ist sie die Einrichtung. Mehr gibt es auf
+       dieser Seite noch nicht — sie wächst mit dem Kern. -->
   <section class="hero" id="hero" data-katze="wand"></section>
-
-  <div id="rest" hidden>
-    <section class="group">
-      <h2>Heute</h2>
-      <div class="card" id="kleinigkeiten" data-katze="wand stups" data-stups="reiben"></div>
-    </section>
-
-    <section class="group">
-      <h2>Gemeinsam</h2>
-      <div class="card heat" data-katze="wand stups" data-stups="reiben">
-        <div class="gitter">
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-        </div>
-      </div>
-    </section>
-
-    <section class="group">
-      <h2>Hinter den Kulissen</h2>
-      <div class="card text" data-katze="weg">
-        <p>
-          Das hier ist das Schaufenster von <code>@kur/core</code>. Die Seite ist
-          <b>Belegung</b>: sie stempelt das Gelände, reicht Katze, Sätze und
-          Tageskontext hinein und besitzt jedes Wort. Der Kern kennt nichts
-          davon — nativ als ES-Module ausgeliefert, ohne Bundler.
-        </p>
-        <div class="regler">
-          <label>Kurtag <input type="range" id="tag" min="1" max="30" value="1"></label>
-          <label>Tageszeit
-            <select id="phase">
-              <option value="morgen">Morgen</option>
-              <option value="tag" selected>Tag</option>
-              <option value="abend">Abend</option>
-              <option value="nacht">Nacht</option>
-            </select>
-          </label>
-        </div>
-        <div class="knoepfe">
-          <button class="chip-knopf" id="brille" type="button" aria-pressed="false">Landschaft zeigen</button>
-          <button class="chip-knopf" id="neu" type="button">Noch einmal neu anfangen</button>
-        </div>
-        <p class="klein">Stufe <b id="stufe">0</b> · der Kurtag lässt die Katze auftauen, Häkchen machen sie zügiger, nachts döst sie.</p>
-      </div>
-    </section>
-  </div>
 </main>
 
-<svg id="sicht" hidden xmlns="http://www.w3.org/2000/svg"></svg>
 <script type="module" src="/schaufenster/schaufenster.js"></script>
 </body>
 </html>
