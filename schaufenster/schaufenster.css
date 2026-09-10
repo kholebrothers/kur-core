@@ -1,83 +1,189 @@
 /* Schaufenster — BELEGUNG, kein Kerninhalt.
-   Farben, Texte und Formen dieser Seite gehören dem Wirt. Was der Kern
-   davon braucht, sind zwei Dinge: die Variablen --cat-* (er fragt sie über
-   wirt.css ab) und die Klassen, die er selbst setzt. */
+   Aussehen nach dem Vorbild der Vier-Wochen-Kur (lifetracker/public/style.css):
+   dieselbe Palette, dieselben Schriften, derselbe Kopf, dieselbe Heldenkarte.
+   Was der Kern davon braucht, sind nur die Variablen --cat-* und die Klassen,
+   die er selbst setzt — ganz unten. */
+
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400 700;font-display:swap;
+  src:url(/schaufenster/schriften/fraunces-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400 700;font-display:swap;
+  src:url(/schaufenster/schriften/fraunces-latin-ext.woff2) format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Karla';font-style:normal;font-weight:400 700;font-display:swap;
+  src:url(/schaufenster/schriften/karla-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Karla';font-style:normal;font-weight:400 700;font-display:swap;
+  src:url(/schaufenster/schriften/karla-latin-ext.woff2) format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
 :root{
-  color-scheme: light dark;
-  --bg:#FFFCF0; --surface:#F2F0E5; --ink:#100F0F; --linie:#DAD8CE;
-  --berry:#A02F6F; --yolk:#AD8301;
-  --cat-o:var(--ink);
-  --cat-k:var(--ink);
+  color-scheme:light dark;
+  --bg:#F4F5F0; --surface:#FDFDFA; --surface-2:#EDEFE7;
+  --ink:#191C16; --muted:#6B6F63; --line:#DDE0D4;
+  --yolk:#B9761A; --sage:#43724D; --berry:#8E4A63; --blush:#DE8AA2; --flame:#D2542A;
+  --cat-o:var(--ink); --cat-k:var(--ink);
   --cat-s:color-mix(in oklab, var(--ink) 62%, var(--surface));
   --cat-f:color-mix(in oklab, var(--ink) 34%, var(--surface));
-  --cat-b:var(--berry);
-  --cat-c:var(--yolk);
+  --cat-b:var(--blush); --cat-c:var(--yolk);
   --cat-c2:color-mix(in oklab, var(--yolk) 64%, var(--ink));
+  --r:16px; --r-lg:22px;
+  --shadow:0 1px 2px rgba(25,28,22,.05), 0 10px 28px -16px rgba(25,28,22,.28);
 }
-:root:not([data-theme="light"]){ }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#100F0F; --surface:#1C1B1A; --ink:#CECDC3; --linie:#282726;
-    --berry:#CE5D97; --yolk:#D0A215;
+    --bg:#101208; --surface:#1A1E14; --surface-2:#232819;
+    --ink:#EBEDE0; --muted:#979C88; --line:#2E3427;
+    --yolk:#E9A63F; --sage:#7FB58A; --berry:#D68CA6; --blush:#F0A8BE; --flame:#FF7A45;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 12px 30px -18px rgba(0,0,0,.9);
   }
 }
 :root[data-theme="dark"]{
-  --bg:#100F0F; --surface:#1C1B1A; --ink:#CECDC3; --linie:#282726;
-  --berry:#CE5D97; --yolk:#D0A215;
+  --bg:#101208; --surface:#1A1E14; --surface-2:#232819;
+  --ink:#EBEDE0; --muted:#979C88; --line:#2E3427;
+  --yolk:#E9A63F; --sage:#7FB58A; --berry:#D68CA6; --blush:#F0A8BE; --flame:#FF7A45;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 12px 30px -18px rgba(0,0,0,.9);
 }
-:root[data-phase="nacht"]{ --bg:#16151A; --surface:#211F27; --ink:#CECDC3; --linie:#2C2A33; }
+:root[data-phase="nacht"]{ --bg:#14150F; }
 
 *{box-sizing:border-box}
-/* hidden heißt versteckt, auch wenn eine Regel darunter display setzt. Ohne
-   das war #einrichtung (display:flex) immer sichtbar — mit oder ohne Skript. */
+/* hidden heißt versteckt, auch wenn eine Regel darunter display setzt. */
 [hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--bg); color:var(--ink);
-  font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding-block:24px; padding-left:16px; padding-right:16px;
+  font-family:Karla,"Helvetica Neue",Arial,sans-serif; font-size:16.5px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
 }
-#seite{max-width:640px;margin:0 auto}
-h1{font-size:20px;margin:0 0 4px}
-.unterzeile{margin:0 0 20px;opacity:.72;font-size:13.5px}
-a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2.5px solid var(--yolk);outline-offset:2px;border-radius:8px}
+code{font-size:.92em}
 
-.karte{
-  background:var(--surface); border:1px solid var(--linie); border-radius:14px;
-  padding:16px; margin-bottom:14px;
+.wrap{
+  max-width:640px;margin:0 auto;
+  padding:12px 16px calc(120px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:20px;
 }
-.karte h2{font-size:14px;margin:0 0 10px;letter-spacing:.02em;text-transform:uppercase;opacity:.65}
-.hoch{min-height:210px}
+#rest{display:flex;flex-direction:column;gap:20px;animation:auftauchen .5s ease-out}
 
-.zeile{
-  display:flex; align-items:center; gap:10px;
-  padding:9px 10px; border-radius:10px; cursor:pointer;
-  border:1px solid transparent;
+/* ---- Kopf ---- */
+.top{
+  position:sticky;top:0;z-index:20;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:color-mix(in oklab, var(--bg) 88%, transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid transparent;transition:border-color .2s ease;
 }
-.zeile + .zeile{margin-top:6px}
-.zeile:hover{border-color:var(--linie)}
-.zeile.erledigt{opacity:.55; text-decoration:line-through}
-.kasten{display:inline-flex}
-.kasten input{width:18px;height:18px;accent-color:var(--berry);margin:0}
+.top.stuck{border-bottom-color:var(--line)}
+.top-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.top .mark{
+  font-family:Fraunces,Georgia,serif;font-weight:600;font-size:19px;letter-spacing:-.01em;
+  display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;
+}
+.top .mark .day{font-family:Karla,sans-serif;font-size:12px;font-weight:700;color:var(--muted);
+  letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.top .flame{
+  display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;
+  color:var(--flame);font-variant-numeric:tabular-nums;
+  padding:5px 11px;border-radius:999px;background:color-mix(in oklab,var(--flame) 12%,transparent);
+}
+.top .flame svg{width:15px;height:15px}
+.avatar{
+  width:38px;height:38px;border-radius:50%;flex:0 0 auto;
+  display:grid;place-items:center;font-size:13px;font-weight:700;
+  box-shadow:0 0 0 2px var(--bg), 0 0 0 3.5px currentColor;
+  animation:auftauchen .4s ease-out;
+}
+.avatar span{color:#fff}
+
+/* ---- Heldenkarte ---- */
+.hero{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow);padding:18px;min-height:112px;
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+  column-gap:16px;row-gap:12px;position:relative;overflow:hidden;
+}
+.hero > *{animation:auftauchen .35s ease-out}
+.hero .streak{width:76px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted)}
+.hero .streak .n{
+  font-family:Fraunces,Georgia,serif;font-size:38px;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums;color:var(--line);
+}
+.hero .streak.an .n{color:var(--flame)}
+.hero .streak .u{font-size:10.5px;line-height:1.2;text-align:center;letter-spacing:.03em}
+.hero .txt{min-width:0;display:flex;flex-direction:column;gap:3px}
+.hero .line{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:600;line-height:1.15;text-wrap:balance}
+.hero .sub{font-size:13.5px;line-height:1.4;color:var(--muted);display:flex;flex-wrap:wrap;column-gap:14px;row-gap:3px}
+.hero .sub > span:first-child{text-wrap:pretty}
+.hero .sub .sieben{white-space:nowrap}
+.hero .chain{grid-column:1 / -1;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;gap:1.1%}
+.hero .dot{flex:1 1 0;min-width:0;max-width:9px;aspect-ratio:1;border-radius:50%;
+  background:var(--surface-2);border:1.5px solid transparent}
+.hero .dot.heute{border-color:var(--muted)}
+
+/* Die Einrichtung wohnt in derselben Karte. Keine zweite Oberfläche, nur
+   eine Zeile zum Tippen und später ein Knopf. */
+.hero .frage{display:flex;gap:8px;margin-top:6px}
+.hero .frage input{
+  flex:1;min-width:0;font:inherit;font-size:17px;color:inherit;
+  padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);
+}
+.hero .frage input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px color-mix(in oklab,var(--sage) 22%,transparent)}
+.hero .frage .los{
+  flex:0 0 auto;width:46px;border-radius:12px;font-size:19px;
+  background:var(--ink);color:var(--bg);
+}
+.hero .frage.wackel{animation:wackel .35s ease-in-out}
+.hero .hinweis{min-height:1.2em;font-size:13px;color:var(--muted)}
+.hero .tun{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+.hero .ja{
+  padding:11px 18px;border-radius:999px;font-weight:700;
+  background:var(--sage);color:#fff;
+  box-shadow:0 6px 18px -8px color-mix(in oklab,var(--sage) 80%,transparent);
+}
+.hero .ja:active{transform:scale(.97)}
+.hero .leise{font-size:13px;color:var(--muted);padding:6px 0}
+.hero.panne{display:block}
+.hero.panne pre{white-space:pre-wrap;word-break:break-word;font-size:12px;margin:10px 0 0;
+  padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+
+/* ---- Gruppen und Karten ---- */
+.group h2{
+  font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 8px 4px;
+}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:6px;
+}
+.card.text{padding:16px;font-size:14.5px}
+.card.text p{margin:0 0 12px}
+.card.text .klein{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;cursor:pointer}
+.row + .row{border-top:1px solid var(--line);border-radius:0}
+.row .check{width:22px;height:22px;margin:0;accent-color:var(--sage);flex:0 0 auto}
+.row.done .nm{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.heat{padding:14px}
+.gitter{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.feld{aspect-ratio:1;border-radius:6px;background:var(--surface-2)}
+.feld:nth-child(3n){background:color-mix(in oklab,var(--sage) 45%,var(--surface-2))}
+.feld:nth-child(5n){background:var(--sage)}
 
 .regler{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:13.5px}
 .regler label{display:flex;align-items:center;gap:8px}
-.regler input[type=range]{width:150px}
-.regler select{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--linie);background:var(--bg);color:inherit}
-.zahlen{margin-top:10px;font-size:13px;opacity:.72}
-button.brille{
-  font:inherit;padding:6px 11px;border-radius:9px;cursor:pointer;
-  border:1px solid var(--linie);background:var(--bg);color:inherit;
-}
-button.brille[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-
-.gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:5px}
-.feld{aspect-ratio:1;border-radius:6px;background:var(--linie)}
+.regler input[type=range]{width:140px;accent-color:var(--sage)}
+.regler select{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip-knopf{font-size:13px;padding:6px 12px;border-radius:999px;background:var(--surface-2)}
+.chip-knopf[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 
 /* Die Landschaft, wie der Begleiter sie liest. */
 #sicht{position:fixed;inset:0;pointer-events:none;z-index:60}
 #sicht .weg{stroke:var(--berry);stroke-width:2;stroke-dasharray:5 4;opacity:.75}
 #sicht .wand{stroke:var(--yolk);stroke-width:2;opacity:.75}
+
+@keyframes auftauchen{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes wackel{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
 /* ================================================================
    Ab hier: der Vertrag mit dem Kern. Diese Klassen setzt er, dieses
@@ -87,24 +193,12 @@ button.brille[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
   position:fixed;left:0;top:0;z-index:45;pointer-events:none;
   width:72px;height:56px;
   transition:transform .9s cubic-bezier(.33,.9,.35,1);
-  will-change:transform;
-  /* Er wächst mit der Stufe (scale im Kern). Der Bezugspunkt liegt unten in
-     der Mitte, damit die Füße auf der Kante stehen bleiben und die Welt
-     weiter mit 72x56 rechnen kann. */
-  transform-origin:50% 100%;
+  will-change:transform;transform-origin:50% 100%;
 }
 #cat.flip{scale:-1 1}
-.cat-btn{
-  pointer-events:none;position:relative;display:block;border:0;background:none;
-  width:72px;height:56px;padding:0;overflow:visible;
-  -webkit-tap-highlight-color:transparent;
-}
-.cat-canvas{
-  position:absolute;left:0;bottom:-1px;display:block;
-  image-rendering:pixelated;pointer-events:none;
-}
+.cat-btn{pointer-events:none;position:relative;display:block;width:72px;height:56px;padding:0;overflow:visible}
+.cat-canvas{position:absolute;left:0;bottom:-1px;display:block;image-rendering:pixelated;pointer-events:none}
 
-/* ---- Posen ---- */
 #cat.is-hop .cat-canvas{animation:cathop .6s cubic-bezier(.3,1.5,.4,1)}
 #cat.is-purr .cat-canvas{animation:catpurr .5s ease-in-out 3}
 #cat.is-roll .cat-canvas{animation:catroll 1.4s ease-in-out}
@@ -117,40 +211,27 @@ button.brille[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 #cat.is-sleep .cat-canvas{transform:translateY(5px)}
 #cat.is-peek-l .cat-canvas{transform:rotate(9deg)}
 #cat.is-peek-r .cat-canvas{transform:rotate(-9deg)}
-
 @keyframes cathop{0%{transform:translateY(0)}40%{transform:translateY(-16px)}100%{transform:translateY(0)}}
 @keyframes catpurr{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @keyframes catroll{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(180deg) translateY(6px)}}
 @keyframes catchase{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
 @keyframes tailplay{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
-@keyframes pounce{
-  0%{transform:translateY(0) scaleY(1)}
-  28%{transform:translateY(4px) scaleY(.84)}
-  62%{transform:translateY(-15px) scaleY(1.1)}
-  100%{transform:translateY(0) scaleY(1)}
-}
+@keyframes pounce{0%{transform:translateY(0) scaleY(1)}28%{transform:translateY(4px) scaleY(.84)}62%{transform:translateY(-15px) scaleY(1.1)}100%{transform:translateY(0) scaleY(1)}}
 @keyframes belly{0%{transform:rotate(0) translateY(0)}100%{transform:rotate(166deg) translateY(-5px)}}
 
-/* ---- Sprechblase ---- */
 .cat-say{
   position:absolute;left:50%;bottom:56px;transform:translate(-50%,6px);
   min-width:120px;max-width:min(240px,60vw);
-  background:var(--ink);color:var(--bg);
-  padding:9px 12px;border-radius:12px;
+  background:var(--ink);color:var(--bg);padding:9px 12px;border-radius:12px;
   font-size:12.5px;line-height:1.35;text-align:center;
-  opacity:0;transition:opacity .24s, transform .24s;
-  pointer-events:none;
+  opacity:0;transition:opacity .24s, transform .24s;pointer-events:none;
 }
 .cat-say.show{opacity:1;transform:translate(-50%,0)}
-.cat-say::after{
-  content:"";position:absolute;left:calc(50% + var(--arrow, 0px));top:100%;margin-left:-5px;
-  border:5px solid transparent;border-top-color:var(--ink);
-}
+.cat-say::after{content:"";position:absolute;left:calc(50% + var(--arrow, 0px));top:100%;margin-left:-5px;
+  border:5px solid transparent;border-top-color:var(--ink)}
 
-/* ---- Verstecken und Spielen ---- */
 body.katz-verdeckt #cat{z-index:0}
-body.katz-verdeckt .karte{position:relative;z-index:1}
-
+body.katz-verdeckt .card, body.katz-verdeckt .hero{position:relative;z-index:1}
 @keyframes katzTapp{0%{transform:translateX(0)}30%{transform:translateX(3px)}62%{transform:translateX(-2px)}100%{transform:translateX(0)}}
 .katz-tapp{animation:katzTapp .48s ease-out}
 @keyframes katzTipp{0%{transform:scale(1)}38%{transform:scale(.84) rotate(-7deg)}100%{transform:scale(1)}}
@@ -161,58 +242,5 @@ body.katz-verdeckt .karte{position:relative;z-index:1}
 .katz-schubs{animation:katzSchubs .56s cubic-bezier(.3,1.4,.4,1)}
 
 /* Effekte gehören dem Wirt, nicht dem Kern. */
-.funke{
-  position:fixed;pointer-events:none;z-index:70;font-size:14px;color:var(--berry);
-  animation:funke .9s ease-out forwards;
-}
-@keyframes funke{
-  0%{transform:translate(-50%,-50%) scale(.6);opacity:1}
-  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}
-}
-
-
-/* ================================================================
-   Die Einrichtung — Belegung. Der Ablauf im Kern kennt davon nichts.
-   ================================================================ */
-#einrichtung{
-  position:fixed;inset:0;z-index:80;overflow-y:auto;
-  background:var(--bg);
-  display:flex;align-items:center;justify-content:center;
-  padding-block:32px;padding-left:16px;padding-right:16px;
-}
-.e-karte{
-  width:100%;max-width:440px;
-  background:var(--surface);border:1px solid var(--linie);border-radius:16px;
-  padding:26px 24px;
-}
-.e-klein{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
-.e-karte h2{margin:0 0 12px;font-size:22px;line-height:1.25}
-.e-lead{margin:0 0 18px;font-size:14px;opacity:.78}
-.e-liste{margin:0 0 20px;padding-left:18px;font-size:13.5px;line-height:1.5}
-.e-liste li + li{margin-top:7px}
-.e-schwur{
-  margin:0 0 18px;padding:14px 16px;font-size:14px;line-height:1.5;
-  border-left:3px solid var(--berry);background:var(--bg);border-radius:0 10px 10px 0;
-}
-.e-feld{display:block;margin-bottom:12px}
-.e-feld span{display:block;font-size:12px;opacity:.6;margin-bottom:5px}
-.e-feld input{
-  width:100%;font:inherit;font-size:16px;padding:11px 13px;
-  border:1px solid var(--linie);border-radius:10px;
-  background:var(--bg);color:inherit;
-}
-.e-feld input:focus{outline:2px solid var(--berry);outline-offset:1px}
-.e-fehler{min-height:20px;margin:0 0 12px;font-size:13px;color:var(--berry)}
-.e-knopf{
-  display:block;width:100%;font:inherit;font-size:15px;padding:12px;
-  border-radius:11px;cursor:pointer;border:1px solid var(--linie);
-  background:var(--bg);color:inherit;
-}
-.e-knopf.e-haupt{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
-.e-knopf.e-leise{margin-top:8px;border-color:transparent;opacity:.6;font-size:13.5px}
-
-.e-panne{font-size:13.5px;line-height:1.5}
-.e-panne pre{
-  white-space:pre-wrap;word-break:break-word;font-size:12px;
-  background:var(--bg);border:1px solid var(--linie);border-radius:8px;padding:10px;margin:10px 0 0;
-}
+.funke{position:fixed;pointer-events:none;z-index:70;font-size:14px;color:var(--flame);animation:funke .9s ease-out forwards}
+@keyframes funke{0%{transform:translate(-50%,-50%) scale(.6);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}}

@@ -18,7 +18,7 @@ Wenn der Kern das garantieren soll, braucht er einen Weg, eine Zusage zu
 verlangen, ohne sie zu formulieren. Das ist noch nicht entworfen.
 
 **`domaene/` ist angefangen, nicht fertig.** `einrichtung.js` steht, weil der
-Setup-Dialog danach verlangte. Datum und Tageswechsel, Zustand, Lauf,
+Einrichtung für Erstnutzer danach verlangte. Datum und Tageswechsel, Zustand, Lauf,
 Einstellungen mit `ab`-Semantik und der Sonnenstand fehlen weiterhin —
 Fahrplan-Schritt 4 ist damit **nicht** erledigt. `einrichtung.js` gibt die
 `ab`-Werte heute selbst aus, statt sich auf eine Einstellungsmechanik zu
@@ -107,7 +107,7 @@ aber es ist Belegung, die als Mechanik verkleidet ist.
 
 ## Erledigt
 
-### `domaene/einrichtung.js` — der Setup-Dialog
+### `domaene/einrichtung.js` — die Einrichtung
 
 Vorgezogen aus Fahrplan-Schritt 4, weil ein Erstnutzer sonst vor einer leeren
 Seite steht. Zwei Schritte: **Name**, dann **das erste Commitment**. Datum und
@@ -124,6 +124,19 @@ Herkunft: `pledgeHtml()` und der `pledge`-Zweig in `public/app.js`. Was dort
 noch fehlte und hier dazukam: dass der Ablauf überhaupt einer ist. In der App
 ist die Unterschrift ein Sonderfall des Renderers, der greift, wenn `pledge`
 nicht gesetzt ist — hier ist sie ein Schritt mit einem Davor und einem Danach.
+
+Die erste Ansicht dazu war ein Dialog über der Seite, mit Schrittanzeige und
+Kleingedrucktem — und genau falsch. Jetzt passiert die Einrichtung im
+Schaufenster **in der Heldenkarte selbst**, nach dem Vorbild von
+`lifetracker`: „Schön, dass du da bist" mit einer Zeile für den Namen, dann
+ein Satz und ein Knopf „Ich bin dabei", und danach wird dieselbe Karte zu
+„0 Tage dabei" mit der Kette. Die Frage steht dort, wo später die Antwort
+steht. Am Ablauf im Kern hat sich dafür nichts geändert — das war die Probe.
+
+Die App verlangte eine getippte Unterschrift; das Schaufenster nimmt den Knopf
+und reicht den Namen als Unterschrift durch. Beides trägt der Ablauf. Ob die
+Unterschrift als eigenes Feld im Kern überhaupt noch etwas bedeutet, wenn eine
+Belegung sie so selbstverständlich weglässt, ist offen.
 
 Zwei Dinge sind Konfiguration geworden, weil sie Haltung sind und nicht
 Mechanik: wie streng die Unterschrift geprüft wird (`unterschrift`), und wie

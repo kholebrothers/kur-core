@@ -3,34 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>@kur/core — der Begleiter</title>
-<meta name="description" content="Der Begleiter aus @kur/core, live. Native ES-Module, kein Bundler, kein Build-Schritt.">
+<title>Kur — @kur/core</title>
+<meta name="description" content="Der Kern der Vier-Wochen-Kur, live. Native ES-Module, kein Bundler, kein Build-Schritt.">
+<meta name="theme-color" content="#F4F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101208" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥚</text></svg>">
+<link rel="preload" href="/schaufenster/schriften/karla-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/schaufenster/schriften/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/schaufenster/schaufenster.css">
 </head>
 <body>
 <!-- Ein klassisches Skript, kein Modul: es muss laufen, auch wenn die Module
-     es nicht tun. Es sammelt jeden Fehler und zeigt ihn nach vier Sekunden
-     an, statt eine leere Seite stehen zu lassen. -->
+     es nicht tun. Startet die Seite nicht, sagt es in der Heldenkarte, warum. -->
 <script>
   (function(){
     var fehler = [];
     function zeigen(e){
       if(e) fehler.push(String(e && e.stack || e));
-      var box = document.getElementById("einrichtung");
-      var inhalt = document.getElementById("einrichtung-inhalt");
-      if(!box || !inhalt) return;
-      box.hidden = false;
-      inhalt.innerHTML = '<div class="e-panne"><p class="e-klein">Panne</p>' +
-        '<h2>Die Seite konnte nicht starten.</h2>' +
-        '<p>' + (fehler.length
-          ? 'Der Browser hat gemeldet:'
-          : 'Es kam keine Fehlermeldung — das Skript wurde vermutlich gar nicht ausgeführt. ' +
-            'Ein Inhaltsblocker oder eine Datenschutz-Erweiterung kann das verursachen.') + '</p>' +
-        (fehler.length ? '<pre></pre>' : '') +
-        '<p style="margin-top:10px;opacity:.7">Browser: <span></span></p></div>';
-      var pre = inhalt.querySelector("pre");
-      if(pre) pre.textContent = fehler.join("\n\n");
-      inhalt.querySelector("span").textContent = navigator.userAgent;
+      var held = document.getElementById("hero");
+      if(!held) return;
+      held.className = "hero panne";
+      held.innerHTML = '<div class="txt"><span class="line">Die Seite konnte nicht starten.</span>' +
+        '<span class="sub"><span></span></span><pre></pre></div>';
+      held.querySelector(".sub span").textContent = fehler.length
+        ? "Der Browser hat gemeldet:"
+        : "Keine Fehlermeldung — das Skript lief vermutlich gar nicht. Ein Inhaltsblocker kann das verursachen.";
+      held.querySelector("pre").textContent = fehler.join("\n\n") + "\n\n" + navigator.userAgent;
     }
     window.__fehlerZeigen = zeigen;
     addEventListener("error", function(e){
@@ -44,96 +42,77 @@
   })();
 </script>
 
-<!-- Der Vorhang: beim ersten Besuch die Einrichtung, dahinter die Seite. -->
-<div id="einrichtung" hidden>
-  <div id="einrichtung-inhalt" class="e-karte"></div>
-</div>
-
-<main id="seite" hidden>
-  <h1>@kur/core — der Begleiter</h1>
-  <p class="unterzeile">
-    Fahrplan-Schritt 3, live. Diese Seite ist <strong>Belegung</strong>: sie
-    stempelt das Gelände, reicht Silhouette, Sätze und Tageskontext hinein und
-    besitzt jeden Text und jede Farbe hier. Der Kern kennt nichts davon.
-    Native ES-Module, kein Bundler — <em>Quelltext anzeigen</em> zeigt genau
-    das, was ausgeliefert wurde.
-  </p>
-
-  <section class="karte" data-katze="wand stups" data-stups="reiben">
-    <h2>Ein paar Kleinigkeiten</h2>
-    <div id="kleinigkeiten"></div>
-  </section>
-
-  <section class="karte hoch" data-katze="wand stups" data-stups="reiben">
-    <h2>Etwas Hohes zum Klettern</h2>
-    <p style="margin:0;opacity:.72;font-size:13.5px">
-      Diese Karte trägt <code>data-katze="wand"</code>. Ihre Oberkante ist ein
-      Weg, ihre senkrechten Kanten sind Kletterwände, und hinter ihr kann er
-      sich verstecken. Ohne den Stempel wäre sie für ihn nicht vorhanden —
-      egal wie hoch.
-    </p>
-    <div class="gitter" style="margin-top:14px">
-      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
-      <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+<header class="top" id="top">
+  <div class="top-in">
+    <div class="mark">Kur<span class="day" id="tag-kopf">Tag 1</span></div>
+    <div class="flame" id="flamme" hidden>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2s1.2 3.2-1.4 5.9C8 10.6 6 12.4 6 15a6 6 0 0 0 12 0c0-2.2-1.1-3.7-2-5-.5 1-1.2 1.6-2 1.6 1-3.6-1-8-2-9.6z"/></svg>
+      <span id="flamme-n">0</span>
     </div>
-  </section>
+    <span class="avatar" id="avatar" hidden></span>
+  </div>
+</header>
 
-  <section class="karte" data-katze="weg">
-    <h2>Der Tageskontext</h2>
-    <div class="regler">
-      <label>Kurtag
-        <input type="range" id="tag" min="1" max="30" value="1">
-        <output id="tag-zahl">1</output>
-      </label>
-      <label>Tageszeit
-        <select id="phase">
-          <option value="morgen">Morgen</option>
-          <option value="tag" selected>Tag</option>
-          <option value="abend">Abend</option>
-          <option value="nacht">Nacht</option>
-        </select>
-      </label>
-      <button class="brille" id="brille" type="button" aria-pressed="false">
-        Landschaft zeigen
-      </button>
-    </div>
-    <p class="zahlen">
-      Stufe <strong id="stufe">0</strong> · heute erledigt
-      <strong id="erledigt">0</strong>
-    </p>
-  </section>
+<main class="wrap" id="seite">
+  <!-- Die Heldenkarte. Für Neue ist sie die Einrichtung. -->
+  <section class="hero" id="hero" data-katze="wand"></section>
 
-  <section class="karte" data-katze="weg">
-    <h2>Was hier zu sehen ist</h2>
-    <p style="margin:0 0 8px;font-size:13.5px">
-      Er springt nicht an Zufallsstellen. Er liest die Seite als Landschaft:
-      Oberkanten sind Wege, senkrechte Kanten hoher Blöcke sind Kletterwände.
-      Schieb den Kurtag hoch, dann taut er auf — Halsband ab Tag 4, Wangen ab
-      10, Anhänger ab 18. Hak etwas ab, dann wird er zügiger. Stell die
-      Tageszeit auf Nacht, dann döst er.
-    </p>
-    <p style="margin:0;font-size:13.5px">
-      Streicheln geht mit einem Klick auf ihn — pixelgenau, nicht auf sein
-      Rechteck.
-    </p>
-  </section>
+  <div id="rest" hidden>
+    <section class="group">
+      <h2>Heute</h2>
+      <div class="card" id="kleinigkeiten" data-katze="wand stups" data-stups="reiben"></div>
+    </section>
 
-  <section class="karte" data-katze="weg">
-    <h2>Die Einrichtung</h2>
-    <p style="margin:0 0 10px;font-size:13.5px">
-      Angemeldet als <strong id="wer">—</strong>. Der Ablauf dahinter steht in
-      <code>domaene/einrichtung.js</code> und kennt zwei Schritte und ein paar
-      Fehlerschlüssel — keinen einzigen Satz. Jedes Wort, das du dort gelesen
-      hast, gehört dieser Seite. Datum und Ort wurden gesetzt, nicht gefragt.
-    </p>
-    <button class="brille" id="neu" type="button">Noch einmal von vorn</button>
-  </section>
+    <section class="group">
+      <h2>Gemeinsam</h2>
+      <div class="card heat" data-katze="wand stups" data-stups="reiben">
+        <div class="gitter">
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+          <span class="feld" data-katze="stups" data-stups="schubsen"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Hinter den Kulissen</h2>
+      <div class="card text" data-katze="weg">
+        <p>
+          Das hier ist das Schaufenster von <code>@kur/core</code>. Die Seite ist
+          <b>Belegung</b>: sie stempelt das Gelände, reicht Katze, Sätze und
+          Tageskontext hinein und besitzt jedes Wort. Der Kern kennt nichts
+          davon — nativ als ES-Module ausgeliefert, ohne Bundler.
+        </p>
+        <div class="regler">
+          <label>Kurtag <input type="range" id="tag" min="1" max="30" value="1"></label>
+          <label>Tageszeit
+            <select id="phase">
+              <option value="morgen">Morgen</option>
+              <option value="tag" selected>Tag</option>
+              <option value="abend">Abend</option>
+              <option value="nacht">Nacht</option>
+            </select>
+          </label>
+        </div>
+        <div class="knoepfe">
+          <button class="chip-knopf" id="brille" type="button" aria-pressed="false">Landschaft zeigen</button>
+          <button class="chip-knopf" id="neu" type="button">Noch einmal neu anfangen</button>
+        </div>
+        <p class="klein">Stufe <b id="stufe">0</b> · der Kurtag lässt die Katze auftauen, Häkchen machen sie zügiger, nachts döst sie.</p>
+      </div>
+    </section>
+  </div>
 </main>
 
 <svg id="sicht" hidden xmlns="http://www.w3.org/2000/svg"></svg>
