@@ -90,10 +90,9 @@
   import { kopf } from '../anzeige/kopf.js';
   import { hero } from '../anzeige/hero.js?v=2';
   import { tageslicht } from '../domaene/sonne.js';
-  import { kettenFenster } from '../domaene/kette.js';
+  import { kettenFenster } from '../domaene/lauf.js';
   import { mondzyklus, lokalesDatum } from '../domaene/mond.js';
   import { vorsatzKarte, zustand, serie, dabei, heute } from './vorsatz.js?v=3';
-  import { verschiebe } from '../domaene/vorsatz.js';
   document.querySelector('#seitenkopf').append(kopf({marke:'Kur',tag:`Tag ${Math.max(1,Math.round((Date.parse(heute())-Date.parse(zustand.start))/86400000)+1)}`,person:{initialen:'D',label:'Dein Profil öffnen'},beiPerson:()=>document.querySelector('#person').showModal()}));
   function aktualisiereStand() {
     const zahlen = document.querySelectorAll('.kur-hero__zahl');
@@ -119,8 +118,7 @@
   function aktualisiereMond() {
     const jetzt = new Date();
     const zyklus = mondzyklus(jetzt);
-    const teilnahme = Array.from({length: 34}, (_, i) => dabei(verschiebe(heute(), -i)));
-    const fenster = kettenFenster(teilnahme);
+    const fenster = kettenFenster(dabei, heute());
     const heuteIndex = zyklus.tage.findIndex(tag => tag.heute);
     const tage = zyklus.tage.map((tag, i) => ({
       ...tag, dabei: dabei(tag.datum),

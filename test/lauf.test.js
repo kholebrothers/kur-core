@@ -61,6 +61,12 @@ test("Der laufende Tag zählt erst, wenn etwas drin steht", () => {
   assert.strictEqual(bild(kette(tage(1, 2, 3), H)), "○●●●○");
 });
 
+test("Das Fenster misst die Kalenderspanne, eine Lücke eingeschlossen", () => {
+  assert.strictEqual(kettenFenster(tage(0, 1, 3, 4, 5, 6, 7, 8), H), 13, "neun Tage Spanne, eine Lücke");
+  assert.strictEqual(kettenFenster(tage(0, 1, 4, 5, 6, 7, 8), H), 2, "zwei Leertage schneiden ab");
+  assert.strictEqual(kettenFenster(tage(1, 2, 3, 4, 5, 6, 7, 8), H), 13, "heute offen, davor acht Tage");
+});
+
 test("Die Leiter ist oben gedeckelt und austauschbar", () => {
   const alle = () => true;
   assert.strictEqual(kettenFenster(alle, H), 34, "mehr zeigt die Kette nicht");
