@@ -41,6 +41,10 @@ const zustand = {
 
 const SPEICHER = "schaufenster.einrichtung";
 
+/* Der Begleiter entsteht erst, wenn die Einrichtung durch ist. Alles, was
+   vorher schon auf ihn zeigt, muss mit "noch nicht da" leben können. */
+let begleiter = null;
+
 /* ---- Der Tageskontext, den der Kern bekommt --------------------- */
 /* Genau das Wertobjekt aus der App: {tag, st, n, best, name, p, ...}. Der
    Begleiter liest davon `tag`, `n`, `p` und `tiefe`; alles andere reicht er
@@ -108,7 +112,7 @@ KLEINIGKEITEN.forEach((h) => {
     if (box.checked) zustand.erledigt.add(h.id); else zustand.erledigt.delete(h.id);
     zeile.classList.toggle("erledigt", box.checked);
     stand();
-    if (box.checked) begleiter.cheer(zustand.erledigt.size, zeile);
+    if (box.checked && begleiter) begleiter.cheer(zustand.erledigt.size, zeile);
   });
 
   const text = document.createElement("span");
@@ -156,19 +160,37 @@ function merken(ergebnis) {
   return abgelegt;
 }
 
-const begleiter = erzeugeBegleiter({
-  id: "cat",                    // damit das Stylesheet dieser Seite greift
-  silhouette: KATZE,
-  texte: SAETZE,
-  kontext,
-  wirt,
-  praefix: "schaufenster.",     // eigener Speicher, nicht der einer App
-  speicher: window.localStorage,
-  beobachten: document.getElementById("seite")
-});
+/* Der Speicher kann schon beim Hinsehen werfen — in einem privaten Fenster
+   oder wenn der Browser Websitedaten sperrt. Dann eben ohne. */
+function speicherOderNichts() {
+  try { const s = window.localStorage; s.getItem("x"); return s; } catch (e) { return null; }
+}
 
-/* Der Vorhang geht erst auf, wenn klar ist, wer da ist. */
+function begleiterBauen() {
+  begleiter = erzeugeBegleiter({
+    id: "cat",                    // damit das Stylesheet dieser Seite greift
+    silhouette: KATZE,
+    texte: SAETZE,
+    kontext,
+    wirt,
+    praefix: "schaufenster.",     // eigener Speicher, nicht der einer App
+    speicher: speicherOderNichts(),
+    beobachten: document.getElementById("seite")
+  });
+  /* Der Knopf im Begleiter trägt kein Etikett, weil der Kern keinen Text
+     besitzt. Also gibt der Wirt ihm eines. Anfassbar bleibt er trotzdem
+     nicht: getroffen wird pixelgenau über den Klick auf dem Dokument. */
+  begleiter.element.querySelector(".cat-btn")
+    .setAttribute("aria-label", "Die Katze streicheln");
+}
+
+/* Der Vorhang geht erst auf, wenn klar ist, wer da ist.
+
+   Die Reihenfolge ist Absicht: erst die Einrichtung, dann der Begleiter.
+   Stand er davor, riss jeder Fehler beim Bauen des Begleiters die
+   Einrichtung mit — und übrig blieb eine leere Karte. */
 (async function los() {
+  window.__gestartet = true;
   zustand.ich = gemerkt();
   if (!zustand.ich) {
     const ergebnis = await zeigeEinrichtung({
@@ -181,10 +203,16 @@ const begleiter = erzeugeBegleiter({
   }
   document.getElementById("seite").hidden = false;
   document.getElementById("wer").textContent = zustand.ich.person.name;
-  begleiter.start();
+  try {
+    begleiterBauen();
+    begleiter.start();
+    setTimeout(() => begleiter.say("Da bist du ja, " + zustand.ich.person.name + ".", 4200), 2200);
+  } catch (e) {
+    /* Ohne Begleiter ist die Seite ärmer, aber nicht kaputt. */
+    window.__fehlerZeigen && window.__fehlerZeigen(e);
+  }
   stand();
-  setTimeout(() => begleiter.say("Da bist du ja, " + zustand.ich.person.name + ".", 4200), 2200);
-})();
+})().catch((e) => window.__fehlerZeigen && window.__fehlerZeigen(e));
 
 /* Noch einmal von vorn — sonst wäre die Einrichtung nach dem ersten Besuch
    nicht mehr zu sehen, und genau die soll dieses Schaufenster ja zeigen. */
@@ -193,18 +221,20 @@ document.getElementById("neu").addEventListener("click", () => {
   location.reload();
 });
 
-/* Zum Zusehen: die Landschaft einblenden, wie der Begleiter sie liest. */
+/* Zum Zusehen: die Landschaft einblenden, wie der Begleiter sie liest.
+   Das SVG kennt kein .hidden — das ist eine Eigenschaft von HTML-Elementen.
+   Also über das Attribut. */
 const sicht = document.getElementById("sicht");
 const brille = document.getElementById("brille");
 let zeigen = false;
 brille.addEventListener("click", () => {
   zeigen = !zeigen;
   brille.setAttribute("aria-pressed", String(zeigen));
-  sicht.hidden = !zeigen;
+  sicht.toggleAttribute("hidden", !zeigen);
 });
 (function zeichneLandschaft() {
   requestAnimationFrame(zeichneLandschaft);
-  if (!zeigen) return;
+  if (!zeigen || !begleiter) return;
   const {kanten, waende} = begleiter.welt.landschaft();
   sicht.setAttribute("viewBox", "0 0 " + innerWidth + " " + innerHeight);
   sicht.innerHTML =
@@ -213,10 +243,3 @@ brille.addEventListener("click", () => {
     waende.map((w) =>
       `<line x1="${w.x}" y1="${w.y1}" x2="${w.x}" y2="${w.y2}" class="wand"/>`).join("");
 })();
-
-/* Der Knopf im Begleiter trägt kein Etikett, weil der Kern keinen Text
-   besitzt. Also gibt der Wirt ihm eines. Anfassbar bleibt er trotzdem nicht:
-   getroffen wird pixelgenau über den Klick auf dem Dokument — sein Rechteck
-   würde sonst zudecken, was darunter liegt. */
-begleiter.element.querySelector(".cat-btn")
-  .setAttribute("aria-label", "Die Katze streicheln");

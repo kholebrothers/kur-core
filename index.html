@@ -8,6 +8,42 @@
 <link rel="stylesheet" href="/schaufenster/schaufenster.css">
 </head>
 <body>
+<!-- Ein klassisches Skript, kein Modul: es muss laufen, auch wenn die Module
+     es nicht tun. Es sammelt jeden Fehler und zeigt ihn nach vier Sekunden
+     an, statt eine leere Seite stehen zu lassen. -->
+<script>
+  (function(){
+    var fehler = [];
+    function zeigen(e){
+      if(e) fehler.push(String(e && e.stack || e));
+      var box = document.getElementById("einrichtung");
+      var inhalt = document.getElementById("einrichtung-inhalt");
+      if(!box || !inhalt) return;
+      box.hidden = false;
+      inhalt.innerHTML = '<div class="e-panne"><p class="e-klein">Panne</p>' +
+        '<h2>Die Seite konnte nicht starten.</h2>' +
+        '<p>' + (fehler.length
+          ? 'Der Browser hat gemeldet:'
+          : 'Es kam keine Fehlermeldung — das Skript wurde vermutlich gar nicht ausgeführt. ' +
+            'Ein Inhaltsblocker oder eine Datenschutz-Erweiterung kann das verursachen.') + '</p>' +
+        (fehler.length ? '<pre></pre>' : '') +
+        '<p style="margin-top:10px;opacity:.7">Browser: <span></span></p></div>';
+      var pre = inhalt.querySelector("pre");
+      if(pre) pre.textContent = fehler.join("\n\n");
+      inhalt.querySelector("span").textContent = navigator.userAgent;
+    }
+    window.__fehlerZeigen = zeigen;
+    addEventListener("error", function(e){
+      var t = e.target;
+      fehler.push(e.message || ("Nicht geladen: " + (t && (t.src || t.href) || "?")));
+    }, true);
+    addEventListener("unhandledrejection", function(e){
+      fehler.push(String(e.reason && e.reason.stack || e.reason));
+    });
+    setTimeout(function(){ if(!window.__gestartet || fehler.length) zeigen(); }, 4000);
+  })();
+</script>
+
 <!-- Der Vorhang: beim ersten Besuch die Einrichtung, dahinter die Seite. -->
 <div id="einrichtung" hidden>
   <div id="einrichtung-inhalt" class="e-karte"></div>

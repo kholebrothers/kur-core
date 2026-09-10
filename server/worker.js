@@ -24,14 +24,9 @@ export default {
       });
     }
 
-    const antwort = await umgebung.ASSETS.fetch(anfrage);
-    if (antwort.status === 404) return antwort;
-
-    /* Die Module sollen lesbar bleiben, aber nicht ewig im Cache hängen. */
-    const kopf = new Headers(antwort.headers);
-    kopf.set("Cache-Control", pfad.endsWith(".js") || pfad.endsWith(".css")
-      ? "public, max-age=300" : "public, max-age=60");
-    kopf.set("X-Content-Type-Options", "nosniff");
-    return new Response(antwort.body, {status: antwort.status, headers: kopf});
+    /* Hier stand einmal eigene Cache-Kopfzeilen-Logik. Sie lief nie: jede
+       Anfrage, zu der es eine Datei gibt, beantwortet die Asset-Schicht,
+       bevor der Worker gefragt wird. Er sieht nur, was sonst 404 wäre. */
+    return umgebung.ASSETS.fetch(anfrage);
   }
 };

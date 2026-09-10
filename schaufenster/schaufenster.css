@@ -29,6 +29,9 @@
 :root[data-phase="nacht"]{ --bg:#16151A; --surface:#211F27; --ink:#CECDC3; --linie:#2C2A33; }
 
 *{box-sizing:border-box}
+/* hidden heißt versteckt, auch wenn eine Regel darunter display setzt. Ohne
+   das war #einrichtung (display:flex) immer sichtbar — mit oder ohne Skript. */
+[hidden]{display:none!important}
 body{
   margin:0; background:var(--bg); color:var(--ink);
   font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -207,3 +210,9 @@ body.katz-verdeckt .karte{position:relative;z-index:1}
 }
 .e-knopf.e-haupt{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .e-knopf.e-leise{margin-top:8px;border-color:transparent;opacity:.6;font-size:13.5px}
+
+.e-panne{font-size:13.5px;line-height:1.5}
+.e-panne pre{
+  white-space:pre-wrap;word-break:break-word;font-size:12px;
+  background:var(--bg);border:1px solid var(--linie);border-radius:8px;padding:10px;margin:10px 0 0;
+}
