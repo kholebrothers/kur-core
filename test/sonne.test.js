@@ -7,7 +7,7 @@
  */
 import test from "node:test";
 import assert from "node:assert";
-import { sonne, phase, nachtTiefe, BERLIN } from "../domaene/sonne.js";
+import { sonne, phase, nachtTiefe, tageslicht, BERLIN } from "../domaene/sonne.js";
 import { um } from "./attrappen.js";
 
 /* Die Tests rechnen in lokaler Zeit, wie die App. Damit Berlin auch hier
@@ -82,4 +82,14 @@ test("Nach Mitternacht ist die Nacht tief, nicht wieder frisch", () => {
   assert.ok(Math.abs(nachtTiefe(um(t, 0, s.auf - 60), BERLIN) - 0.25) < 1e-9,
     "zum Morgen hin wird sie flacher");
   assert.strictEqual(nachtTiefe(um(t, 0, s.auf), BERLIN), 0, "mit der Sonne ist sie vorbei");
+});
+
+test("Tageslicht: Berlin hat längere Sommertage und kürzere Wintertage", () => {
+  assert.ok(tageslicht("2026-06-21", 52.52) > 16);
+  assert.ok(tageslicht("2026-12-21", 52.52) < 8);
+});
+
+test("Tageslicht: Polartag und Polarnacht bleiben endlich", () => {
+  assert.equal(tageslicht("2026-06-21", 80), 24);
+  assert.equal(tageslicht("2026-12-21", 80), 0);
 });

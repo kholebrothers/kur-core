@@ -86,3 +86,25 @@ export function nachtTiefe(jetzt, ort) {
   const seit22 = m + 24 * 60 - NACHT_AB;
   return Math.max(0, Math.min(1, seit22 / 180, (s.auf - m) / 240));
 }
+
+/**
+ * Tageslichtdauer in Stunden, für die Anzeige. Dieselbe Näherung wie
+ * sonne(), aber nur nach Breitengrad: am Polartag 24, in der Polarnacht 0
+ * (sonne() fällt dort auf feste Zeiten zurück).
+ * @param {string} datum  "JJJJ-MM-TT"
+ * @param {number} breite Breitengrad in Grad
+ */
+export function tageslicht(datum, breite) {
+  const [jahr, monat, tag] = datum.split("-").map(Number);
+  const tagImJahr = (Date.UTC(jahr, monat - 1, tag) - Date.UTC(jahr, 0, 0)) / 86400000;
+  const rad = Math.PI / 180;
+  const gamma = 2 * Math.PI / 365 * (tagImJahr - 1);
+  const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+             - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+             - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+  const cosH = Math.cos(90.833 * rad) / (Math.cos(breite * rad) * Math.cos(decl))
+             - Math.tan(breite * rad) * Math.tan(decl);
+  if (cosH >= 1) return 0;
+  if (cosH <= -1) return 24;
+  return 8 * Math.acos(cosH) / rad / 60;
+}

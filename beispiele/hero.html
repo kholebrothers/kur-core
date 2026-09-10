@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ein gemeinsamer Hero · Core-Beispiel</title>
+<link rel="stylesheet" href="../anzeige/hero.css?v=4">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root { --bg:#F4F5F0; --surface:#FDFDFA; --ink:#191C16; --muted:#6B6F63; --line:#DDE0D4; --sage:#43724D; --font-body:Karla,Arial,sans-serif; --font-display:Fraunces,Georgia,serif; }
+  .himmel { display:flex; gap:10px; flex-wrap:nowrap; align-items:center; color:var(--muted); font-size:11px; margin-top:10px; }
+  .himmel span { display:inline-flex; align-items:center; gap:6px; }
+  .himmel svg { width:17px; height:17px; flex:none; }
+  .sonne { color:#B9761A; }
+
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 Karla,Arial,sans-serif; }
+  main { max-width: 612px; margin: 12px auto; padding: 0 16px; }
+  button, select { font: inherit; color: inherit; }
+  select { max-width: 100%; padding: 8px; margin-bottom: 20px; }
+  .aktion { display: flex; align-items: center; gap: 12px; width: 100%; background: transparent; border: 0; padding: 10px 0; text-align: left; cursor: pointer; font-size: 17px; }
+  .haken { width: 22px; height: 22px; border: 1px solid #607852; border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; }
+  [aria-pressed=true] .haken { background: #607852; color: white; }
+  .hinweis, .beispiel { color: #62695e; font-size: 13px; }
+  .hinweis { margin: 2px 0 0 34px; }
+  .beispiel { margin-top: 20px; }
+  .beispiel summary { cursor: pointer; }
+  .beispiel label { display: block; margin-top: 12px; }
+  .mondkopf { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px; color:#62695e; margin-bottom:10px; }
+  .raster { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+  .tag { min-height:32px; border:1px solid transparent; border-radius:6px; background:#e7e9df; cursor:pointer; }
+  .tag { position:relative; background:#e8eae2; }
+  .tag.fenster { background:#dce2d3; }
+  .tag.serie { background:#829571; }
+  .tag.heute { position:relative; border:1px solid #435b39; box-shadow:inset 0 0 0 2px #fffdf7; }
+  .tag.heute::after { content:''; position:absolute; width:5px; height:5px; border-radius:50%; background:#fffdf7; left:calc(50% - 2.5px); top:calc(50% - 2.5px); }
+ .tag:disabled { opacity:.45; cursor:default; }
+  .tag[aria-pressed=true] { outline:2px solid #965b70; outline-offset:1px; }
+  .schalter { margin-left:auto; width:34px; height:20px; border-radius:12px; background:#dcdfd5; padding:3px; flex-shrink:0; }
+  .schalter::after { content:''; display:block; width:14px; height:14px; border-radius:50%; background:#fffdf7; }
+  [aria-checked=true] .schalter { background:#788b69; }
+  [aria-checked=true] .schalter::after { transform:translateX(14px); }
+  .vorsatz-label { display:block; font-size:12px; color:#62695e; margin:10px 0 4px; }
+  #vorsatz { width:100%; background:transparent; border:1px solid #dedfd5; border-radius:6px; margin:0; }
+  .erledigen { font-size:14px; }
+
+  .auswahl { white-space:nowrap; font-size:11px; color:#62695e; margin:8px 0 0; }
+  .vorsatz-kopf { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:15px; }
+  .mehr { border:0; background:transparent; font-size:23px; color:var(--muted); width:36px; height:36px; cursor:pointer; }
+  .moeglichkeiten { padding:4px 0 10px; }
+  .begleit-ziele { border:0; padding:0; margin:14px 0 0; }
+  .begleit-ziele legend { font-size:12px; color:var(--muted); margin-bottom:4px; }
+  .begleit-option { display:flex; align-items:center; gap:8px; padding:7px 0; font-size:13px; }
+  .begleit-option input { accent-color:var(--sage); width:16px; height:16px; }
+  .begleit-chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .begleit-chip { font-size:12px; color:var(--sage); background:#edf1e8; padding:4px 8px; border-radius:9px; }
+  [hidden] { display:none !important; }
+  .himmel { white-space:nowrap; justify-content:space-between; gap:6px; }
+  .himmel span { gap:4px; }
+  .himmel svg { width:14px; height:14px; }
+  .v-knopf { border:1px solid var(--line); border-radius:9px; background:transparent; padding:7px 9px; cursor:pointer; font:inherit; font-size:13px; }
+  .v-knopf:disabled { opacity:.45; cursor:default; }
+  .v-knopf[aria-pressed=true] { background:#e7eee0; border-color:#a9b89c; }
+  .v-stufen, .v-tasks { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  .v-hinweis { font-size:12px; color:var(--muted); margin:8px 0; }
+  .v-frage { display:grid; gap:4px; font-size:12px; margin:10px 0; }
+  .v-frage textarea { width:100%; box-sizing:border-box; border:1px solid var(--line); background:transparent; border-radius:7px; font:inherit; padding:8px; }
+  .kur-hero details { margin-top:8px; font-size:13px; }
+  .begleit-option input[type=number] { width:50px; height:28px; }
+  @media(max-width:380px) { .himmel { font-size:9px; gap:3px; } .himmel span {gap:3px;} }
+  dialog { border:1px solid var(--line); border-radius:22px; max-width:340px; background:var(--surface); color:var(--ink); font:inherit; }
+  dialog::backdrop { background:#191c1644; backdrop-filter:blur(3px); }
+  .v-stufen:first-of-type { background:#eee9e7; border-radius:10px; padding:4px; }
+  .v-stufen:first-of-type .v-knopf { flex:1; border:0; }
+  .v-stufen:first-of-type .v-knopf[aria-pressed=true] { background:#8E4A63; color:white; }
+  dialog.vorsatz-sheet { position:fixed; inset:auto 0 0; margin:0 auto; width:min(640px,100%); max-width:640px; max-height:85dvh; box-sizing:border-box; border:0; border-radius:22px 22px 0 0; padding:22px 20px; overflow-y:auto; }
+  .vorsatz-sheet h2 { font:600 21px Fraunces,Georgia,serif; margin:0 0 14px; }
+  .v-einstieg { font-size:15px; line-height:1.5; }
+  .v-gruppe { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin:20px 0 6px; }
+  .vorsatz-sheet .v-stufen { display:flex; gap:4px; background:#edeee6; padding:4px; border-radius:10px; }
+  .vorsatz-sheet .v-stufen .v-knopf { flex:1; border:0; }
+  .vorsatz-sheet .v-tasks { margin:0; }
+  .v-spaeter { display:block; position:sticky; bottom:0; margin:20px 0 0; width:100%; background:var(--ink); color:var(--surface); }
+</style>
+<div id="seitenkopf"></div>
+<dialog id="person"><form method="dialog"><h2>Du</h2><p>Dein lokaler Beispielstand. Noch keine Gruppe verbunden.</p><button>Schließen</button></form></dialog>
+<main>
+  <div id="vorschau"></div>
+  <p class="beispiel">Beispieldaten · Tageslicht für Berlin</p>
+</main>
+<script type="module">
+  import { kopf } from '../anzeige/kopf.js';
+  import { hero } from '../anzeige/hero.js?v=2';
+  import { tageslicht } from '../domaene/sonne.js';
+  import { kettenFenster } from '../domaene/kette.js';
+  import { mondzyklus, lokalesDatum } from '../domaene/mond.js';
+  import { vorsatzKarte, zustand, serie, dabei, heute } from './vorsatz.js?v=3';
+  import { verschiebe } from '../domaene/vorsatz.js';
+  document.querySelector('#seitenkopf').append(kopf({marke:'Kur',tag:`Tag ${Math.max(1,Math.round((Date.parse(heute())-Date.parse(zustand.start))/86400000)+1)}`,person:{initialen:'D',label:'Dein Profil öffnen'},beiPerson:()=>document.querySelector('#person').showModal()}));
+  function aktualisiereStand() {
+    const zahlen = document.querySelectorAll('.kur-hero__zahl');
+    zahlen[0].textContent = serie();
+    zahlen[1].textContent = 0;
+    document.querySelector('.kur-hero__wert .kur-hero__klein').textContent = serie()===1 ? 'Tag dabei' : 'Tage dabei';
+    document.querySelector('.kur-hero').dataset.leer = String(serie()===0);
+    document.querySelector('.kur-hero__titel').textContent = dabei(heute()) ? 'Du bist dabei.' : 'Dein erster Schritt.';
+    aktualisiereMond();
+  }
+  function render() {
+    const inhalt = vorsatzKarte(aktualisiereStand);
+    const verlauf = document.createElement('div');
+    verlauf.className = 'mondverlauf';
+    document.querySelector('#vorschau').replaceChildren(hero({
+      titel: 'Dein Tag und euer gemeinsamer Weg',
+      stand: { zahl: serie(), einheit: 'Tage dabei', titel: dabei(heute()) ? 'Du bist dabei.' : 'Dein erster Schritt.', detail: 'Alles freiwillig.' },
+      vorsatz: { titel: 'Vorsatz', stufe: zustand.v ? 1 : 0, inhalt },
+      gemeinsam: { zahl: 0, einheit: 'Tage zusammen', verlauf }
+    }));
+  }
+  let gewaehlt;
+  function aktualisiereMond() {
+    const jetzt = new Date();
+    const zyklus = mondzyklus(jetzt);
+    const teilnahme = Array.from({length: 34}, (_, i) => dabei(verschiebe(heute(), -i)));
+    const fenster = kettenFenster(teilnahme);
+    const heuteIndex = zyklus.tage.findIndex(tag => tag.heute);
+    const tage = zyklus.tage.map((tag, i) => ({
+      ...tag, dabei: dabei(tag.datum),
+      imFenster: heuteIndex - i >= 0 && heuteIndex - i < fenster
+    }));
+    const verlauf = document.querySelector('.mondverlauf');
+    const format = d => d.toLocaleDateString('de-DE', {day:'numeric', month:'short'});
+    const raster = document.createElement('div'); raster.className = 'raster';
+    const auswahl = document.createElement('p'); auswahl.className = 'auswahl';
+    auswahl.setAttribute('aria-live', 'polite');
+    auswahl.textContent = `${format(zyklus.start)} – ${format(zyklus.ende)} · ${fenster}-Tage-Fenster${gewaehlt ? ' · ' + gewaehlt.slice(8) + '.' + gewaehlt.slice(5,7) + '.' : ''}`;
+    for (const [i, tag] of tage.entries()) {
+      const inSerie = tag.dabei;
+      const knopf = document.createElement('button');
+      knopf.className = 'tag' + (tag.imFenster ? ' fenster' : '') + (inSerie ? ' serie' : '') + (tag.heute ? ' heute' : '');
+      const reihen = Math.ceil(tage.length / 7);
+      const spalte = Math.floor(i / reihen);
+      const spalten = Math.ceil(tage.length / reihen);
+      // Unten beginnen, nach oben wachsen; die letzte Spalte endet oben.
+      const versatz = spalte === spalten - 1 ? (reihen - tage.length % reihen) % reihen : 0;
+      knopf.style.gridRow = reihen - (i % reihen) - versatz;
+      knopf.style.gridColumn = spalte + 1;
+      raster.style.gridTemplateColumns = `repeat(${spalten}, minmax(0, 1fr))`;
+      const sonnenstunden = tageslicht(tag.datum, 52.52);
+      knopf.disabled = tag.zukunft;
+      if (tag.heute) knopf.setAttribute('aria-current', 'date');
+      knopf.setAttribute('aria-label', `${tag.datum}${tag.heute ? ', heute' : ''}${inSerie ? ', aktuelle eigene Serie' : ''}${tag.zukunft ? ', zukünftig' : tag.dabei ? ', dabei' : ', offen'}${tag.imFenster ? ', Fibonacci-Fenster' : ''}, ${sonnenstunden.toFixed(1)} Stunden Tageslicht`);
+      knopf.setAttribute('aria-pressed', String(gewaehlt === tag.datum));
+      knopf.addEventListener('click', () => { gewaehlt = tag.datum; aktualisiereMond(); });
+      raster.append(knopf);
+    }
+    const himmel = document.createElement('div'); himmel.className = 'himmel';
+    const p = zyklus.fortschritt;
+    const phase = p < .035 || p > .965 ? 'Neumond' : p < .465 ? 'Zunehmend' : p < .535 ? 'Vollmond' : 'Abnehmend';
+    const mondanzeige = document.createElement('span');
+    const punkte = [];
+    const seite = p < .5 ? 1 : -1;
+    for (let y = -1; y <= 1.001; y += .05) punkte.push([9 + seite * Math.sqrt(Math.max(0,1-y*y))*7, 9+y*7]);
+    for (let y = 1; y >= -1.001; y -= .05) punkte.push([9 + seite * Math.cos(2*Math.PI*p) * Math.sqrt(Math.max(0,1-y*y))*7, 9+y*7]);
+    mondanzeige.innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="#e3e6da"/><path d="M${punkte.map(x=>x.join(',')).join(' L')} Z" fill="#6b6f63"/><circle cx="9" cy="9" r="7" fill="none" stroke="#6b6f63" stroke-width=".7"/></svg>`;
+    mondanzeige.append(document.createTextNode(`${phase} · Tag ${Math.floor(p * 29.530588861) + 1}/30`));
+    const sonnenanzeige = document.createElement('span');
+    sonnenanzeige.innerHTML = '<svg class="sonne" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1v3m0 12v3M1 10h3m12 0h3M3.6 3.6l2.1 2.1m8.6 8.6l2.1 2.1M3.6 16.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>';
+    sonnenanzeige.append(document.createTextNode(`${tageslicht(zyklus.heute,52.52).toLocaleString('de-DE',{maximumFractionDigits:1})} h Tageslicht`));
+    himmel.append(mondanzeige, sonnenanzeige);
+    const zeit = document.createElement('span');
+    zeit.textContent = `${format(zyklus.start)}–${format(zyklus.ende)}`;
+    zeit.title = gewaehlt ? `Ausgewählt: ${gewaehlt}` : `Fibonacci-Fenster: ${fenster} Tage`;
+    himmel.append(zeit);
+    verlauf.replaceChildren(raster, himmel);
+
+  }
+  render(); aktualisiereStand();
+  // Aktualisiert nur den Kalender: Vorsatz und seine Bedienung bleiben erhalten.
+  setInterval(aktualisiereMond, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) aktualisiereMond(); });
+  window.addEventListener('focus', aktualisiereMond);
+</script>
+</html>
