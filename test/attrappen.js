@@ -294,6 +294,14 @@ export function mitZufall(wert, fn) {
   try { return fn(); } finally { Math.random = echt; }
 }
 
+/* ---- Zeit -------------------------------------------------------- */
+
+/** Ein Zeitstempel an einem Tag, zu einer Uhrzeit — lokal, wie im Kern. */
+export function um(tag, hh, mm) {
+  const [j, m, t] = tag.split("-").map(Number);
+  return new Date(j, m - 1, t, hh || 0, mm || 0).getTime();
+}
+
 /* ---- Begleiter --------------------------------------------------- */
 
 /**

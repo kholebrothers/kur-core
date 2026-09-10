@@ -17,9 +17,10 @@ Das ist die richtige Stelle, aber eine App könnte ihn dort einfach weglassen.
 Wenn der Kern das garantieren soll, braucht er einen Weg, eine Zusage zu
 verlangen, ohne sie zu formulieren. Das ist noch nicht entworfen.
 
-**`domaene/` ist angefangen, nicht fertig.** `einrichtung.js`, `datum.js` und
-`lauf.js` stehen, weil die Einrichtung und die Heldenkarte danach verlangten.
-Zustand, Einstellungen mit `ab`-Semantik und der Sonnenstand fehlen weiterhin —
+**`domaene/` ist angefangen, nicht fertig.** `einrichtung.js`, `datum.js`,
+`lauf.js`, `sonne.js` und `tageskontext.js` stehen, weil die Einrichtung, die
+Heldenkarte und der Begleiter danach verlangten. Zustand und Einstellungen mit
+`ab`-Semantik fehlen weiterhin —
 Fahrplan-Schritt 4 ist damit **nicht** erledigt. `einrichtung.js` gibt die
 `ab`-Werte heute selbst aus, statt sich auf eine Einstellungsmechanik zu
 stützen, die es noch nicht gibt; das gehört zusammengeführt, sobald sie da ist.
@@ -74,9 +75,6 @@ sich ausdrücklich auf diesen Bogen („Zweite Woche", „Offiziell vorbei"). Ei
 Klon ohne Ende hat keinen solchen Bogen. Der Kern behält `dayNumber` als
 Schwelle — was Tag 29 bedeutet, ist Sache der App.
 
-**Der Ort steckt im Sonnenstand.** `LAT`/`LON` sind Berlin. Wird Konfiguration;
-die NOAA-Näherung selbst ist Mechanik.
-
 **Kein Login ist eine Entscheidung, keine Lücke.** Wer den Link hat, kann als
 jede Person schreiben — der Server prüft nur, ob es die Person gibt. Das steht
 so im README der App und muss im Kern genauso deutlich stehen, sonst erbt eine
@@ -118,6 +116,24 @@ Belegung, nicht als Voreinstellung. Wenn der Kern ein Tier mitliefern soll,
 gehört es nach `begleiter/beispiel/` und in die `exports` der `package.json`;
 das ist eine Entscheidung, keine Verschiebung.
 
+**Die Welt fragt das Tier nicht nach seiner Größe.** `welt.js` rechnet fest
+mit 72 × 56, das Stylesheet auch; die Silhouette bringt ihr eigenes `raster`
+mit, aber niemand gleicht beides ab. Katze und Schwein haben dasselbe Raster
+(24 × 19), deshalb fällt es nicht auf. Ein größeres Tier stünde mit den Füßen
+neben der Kante. `test/tier.test.js` hält den Rahmen fest, statt ihn zu lösen:
+richtig wäre, dass `begleiter.js` die Größe aus dem Bild an die Welt reicht.
+
+**Nur die Bildtests laufen gegen beide Tiere.** `test/tier.test.js` prüft für
+Katze und Schwein, was eine Silhouette leisten muss. Die acht Verhaltenstests
+(`kein-teleport`, `verschwinden`, …) laufen weiter nur mit der Katze. Sie
+hängen kaum am Bild, aber „kaum" ist eine Vermutung.
+
+**Das Schwein wohnt im Schaufenster, die Katze unter `test/`.** Beide sind
+Belegung. Das Schwein liegt bei der Wirtsanwendung, die es benutzt, und die
+Suite holt es von dort (`test/beispiel/tiere.js`). Die Katze hat im Repo keinen
+Wirt, der sie benutzt. Dasselbe offene Problem wie beim Schaufenster: sobald
+App Nummer zwei benannt ist, ziehen beide dorthin, wo sie gebraucht werden.
+
 **Die Zeitkonstanten sind Charakter, keine Mechanik.** Wie lange er döst
 (9–16 s), wann er sich meldet (5 min), wie lange er sich versteckt (6–15 s),
 wie oft er spricht (0.45) — das steht als Zahl im Kern und macht das Wesen
@@ -125,6 +141,54 @@ dieses einen Tieres aus. Ein ruhigeres Tier bräuchte andere. Nicht dringend,
 aber es ist Belegung, die als Mechanik verkleidet ist.
 
 ## Erledigt
+
+### Die ersten drei Tage
+
+Was die Vier-Wochen-Kur an den Kurtagen 1 bis 3 tut, soweit es Mechanik ist:
+der Tageskontext, aus dem Begleiter und Effekte lesen; der Sonnenstand, der
+ihm die Tageszeit gibt; die Effekt-Auswahl samt Konfetti. Das Schaufenster
+belegt es mit den drei Effekten dieser Tage (`welle`, `nachtlicht`, `regen`)
+und einem Schwein als Begleiter.
+
+**`domaene/sonne.js`.** Aus `sonne()`, `phase()`, `nachtTiefe()`. Der Ort ist
+Konfiguration (`{lat, lon}`, wie `einrichtung.js` ihn schreibt), ohne Ort gilt
+Berlin. Die Tests laufen in Berliner Zeit (`TZ` im `npm test`), weil der Kern
+lokal rechnet. Eine Abweichung mit Absicht: **Die Nachttiefe fiel in der App um
+Mitternacht auf null** und stieg dann bis zum Sonnenaufgang. Um halb zwei galt
+die Nacht als „gerade erst", kurz vor dem Aufgang als „mitten drin". Jetzt
+steigt sie ab 22 Uhr, bleibt tief und flacht in den vier Stunden vor dem
+Aufgang ab. Bei der Umstellung in Schritt 8 ändert sich damit, welche
+Nachtsätze nach Mitternacht kommen, und wie lange der Begleiter dann döst.
+
+**`domaene/tageskontext.js`.** Aus `ctx()` im `cat`-Controller. Er wird aus
+dem gebaut, was hineingereicht wird: `dabei`, `anzahl`, `start`, `ort`. Der
+Vorschlag (`v`, `vtext`) kommt vom Wirt, weitere Felder (`sieben` bei der Kur)
+über `mehr()`. Neu ist, dass **`gesternLeer` am ersten Tag nicht gilt**: Wer
+gestern noch gar nicht da war, hat gestern nichts ausgelassen. Die App meldete
+es, und nur das `ab: 2` der passenden Sätze verdeckte das. Dazu kam
+`besterLauf()` in `lauf.js`, aus `bestStreak()`.
+
+**`fest/effekte.js`.** Aus `effektWahl()` und `zeremonie()`. Das Repertoire
+gehört der App. Die beiden nachts erlaubten Effekte standen in der Auswahl
+namentlich (`welle`, `stille`); jetzt setzt jeder Effekt `nachts: true` selbst.
+Der Speicherschlüssel ist `kur.fx`, das Präfix konfigurierbar.
+
+**`fest/konfetti.js`.** Aus `burst()`, `tick()`, `rain()`, `burstAt()` und
+`zing()` — dem Stoß, den jeder Haken ab Tag 1 auslöst, stärker je mehr heute
+schon steht. Leinwand und Farben werden hineingereicht; eine Palette bringt
+der Kern nicht mit. Die Schleife hält an, sobald kein Teilchen mehr fliegt.
+
+**Im Kopf des Schaufensters** steht jetzt die Flamme mit dem Lauf, ab dem
+ersten Tag — wie in der App.
+
+**Das Schwein.** `schaufenster/schwein.js` und `schwein-saetze.js`: das zweite
+Tier, geschrieben ohne eine Zeile in `begleiter/` zu ändern. Das war die Probe
+auf die Silhouette-Naht, und sie hat gehalten: Rüssel statt Maul, Ringel statt
+Schwanzbogen, Klappohren, Halstuch statt Halsband, alles über die vorhandenen
+Tabellen. Die neue Suite `test/tier.test.js` fand dabei eine Sache, die kein
+Test der Katze sehen konnte: Das Zzz des Schweins ragte über die Leinwand
+hinaus. Offen geblieben ist, was dabei auffiel. Siehe oben: die Größe, die die
+Welt nicht kennt, und die Verhaltenstests, die nur die Katze sehen.
 
 ### `server/` — Schema und API
 

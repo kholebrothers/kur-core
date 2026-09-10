@@ -45,6 +45,7 @@
 <header class="top" id="top">
   <div class="top-in">
     <div class="mark">Kur<span class="day" id="tag-kopf"></span></div>
+    <div class="flame" id="flamme" role="img" hidden></div>
     <button class="neu-anfangen" id="neu" type="button" hidden>Abmelden</button>
     <button class="avatar" id="avatar" type="button" aria-label="Du" aria-expanded="false" hidden></button>
   </div>
@@ -52,9 +53,14 @@
 
 <main class="wrap" id="seite">
   <!-- Die Heldenkarte. Für Neue ist sie die Einrichtung. Mehr gibt es auf
-       dieser Seite noch nicht — sie wächst mit dem Kern. -->
-  <section class="hero" id="hero" data-katze="wand"></section>
+       dieser Seite noch nicht — sie wächst mit dem Kern.
+       data-katze: für den Begleiter eine Wand (oben ein Weg, an den Seiten
+       zum Klettern, dahinter ein Versteck) und etwas, woran er sich reibt. -->
+  <section class="hero" id="hero" data-katze="wand stups" data-stups="reiben"></section>
 </main>
+
+<!-- Das Konfetti liegt über allem und fängt keinen Klick. -->
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <script type="module" src="/schaufenster/schaufenster.js"></script>
 </body>

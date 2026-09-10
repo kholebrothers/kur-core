@@ -3,7 +3,9 @@
 
    Eine Wirtsanwendung nach dem Vorbild der Vier-Wochen-Kur, die mit dem
    Kern mitwächst. Im Moment ist das: ein Kopf und eine Heldenkarte, auf
-   echten Daten aus der D1 hinter diesem Worker.
+   echten Daten aus der D1 hinter diesem Worker — und was die ersten drei
+   Tage ausmacht: ein Begleiter (hier ein Schwein), der mit dem Tag mitgeht,
+   und die Effekte, die ein "Ich bin dabei" an diesen Tagen auslösen kann.
 
    Wer den Link hat, ist dabei — wie in der App. Welche Person man auf
    diesem Gerät ist, merkt sich der Browser; alles andere steht auf dem
@@ -15,7 +17,14 @@
 import { heute, verschiebe, tagNummer } from "../domaene/datum.js";
 import { lauf, kette } from "../domaene/lauf.js";
 import { personenAus, gemeinsamerLauf } from "../domaene/stand.js";
+import { tageskontext } from "../domaene/tageskontext.js";
+import { erzeugeBegleiter } from "../begleiter/begleiter.js";
+import { erzeugeKonfetti } from "../fest/konfetti.js";
+import { erzeugeEffekte } from "../fest/effekte.js";
 import { einrichten, zeichneHeld } from "./held.js";
+import { repertoire } from "./effekte.js";
+import { SCHWEIN } from "./schwein.js";
+import { SCHWEINSAETZE } from "./schwein-saetze.js";
 
 window.__gestartet = true;
 
@@ -28,6 +37,9 @@ const ICH = "schaufenster.ich";
    das Commitment später als Modus wählbar, kommt es als Stufe 1 und 2 dazu;
    dieser Eintrag bleibt, was er ist. */
 const MINIMUM = "kein-druck";
+/* Der Ort des Schaufensters, wie ihn die Einrichtung schreibt. Er steht auch
+   in den Einstellungen jeder Person; bis jemand da ist, gilt dieser. */
+const ORT = {lat: 52.52, lon: 13.405};
 
 /* ---- Speicher für "wer bin ich" ------------------------------------ */
 function speicher() {
@@ -63,6 +75,65 @@ async function schicken(pfad, body) {
   const antwort = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(antwort.fehler || "netz"), {schluessel: antwort.fehler || "netz"});
   return antwort;
+}
+
+/* ---- Der Tag, wie Begleiter und Effekte ihn sehen -------------------- */
+let meineId = null;
+
+function kontext() {
+  if (!stand || !meineId) return null;                // niemand da
+  const person = personenAus(stand).find((p) => p.id === meineId);
+  if (!person) return null;
+  const einst = stand.settings[meineId] || {};
+  const start = (einst.start && einst.start.wert) || person.seit;
+  /* Wie viel heute steht: die Einträge — und der Tag der Unterschrift
+     zählt als einer, sonst lädt das Tier am ersten Tag zu etwas ein, das
+     die Karte schon als erledigt zeigt. */
+  const eintraege = (t) => Object.keys((stand.log[t] && stand.log[t][meineId]) || {}).length;
+  return tageskontext({
+    dabei: person.dabei, start, seit: person.seit, name: person.name,
+    ort: (einst.ort && einst.ort.wert) || ORT,
+    anzahl: (t) => Math.max(eintraege(t), person.dabei(t) ? 1 : 0),
+    vorschlag: () => (person.dabei(heute()) ? null
+      : {v: MINIMUM, vtext: " Ein Tipp auf „Ich bin dabei“ reicht."})
+  });
+}
+
+/* Was dem Wirt gehört: Farben aus dem Stylesheet, Vibration, Konfetti. */
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || "#B9761A";
+const konfetti = erzeugeKonfetti({
+  leinwand: $("fx"),
+  farben: () => ["--yolk", "--sage", "--flame", "--berry"].map(css)
+});
+const effekte = erzeugeEffekte({
+  repertoire: repertoire({konfetti, dokument: document}),
+  speicher: speicher(), praefix: "schaufenster."
+});
+const begleiter = erzeugeBegleiter({
+  silhouette: SCHWEIN, texte: SCHWEINSAETZE, kontext,
+  speicher: speicher(), praefix: "schaufenster.",
+  wirt: {
+    css,
+    buzz: (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} },
+    burst: (el) => konfetti.burstAt(el, {count: 10, power: 5}),
+    rain: () => konfetti.rain()
+  }
+});
+
+/* Das Fest zum Ja: am heutigen Punkt der Kette, der sich gerade füllt. Was
+   dabei passiert, wählt der Kern aus dem Repertoire — an Tag 1 und 2 eine
+   Welle, ab Tag 3 mit drei Tagen am Stück auch Regen, nachts ein Glimmen. */
+function feiern() {
+  const c = kontext();
+  if (!c) return;
+  const held = $("hero");
+  const ziel = held.querySelector(".dot.heute") || held;
+  /* Erst der Stoß aus dem Punkt — den gibt es zu jedem Haken, ab Tag 1 —,
+     dann, was die Auswahl für heute bereithält. */
+  const k = konfetti.zing(ziel, c.n);
+  try { if (navigator.vibrate) navigator.vibrate(k < 0.25 ? 8 : [10, 40, 14]); } catch (e) {}
+  effekte.zeremonie(ziel, true, c);
+  begleiter.cheer(c.n, held);
 }
 
 /* ---- Was die Karte zeigt ------------------------------------------- */
@@ -103,9 +174,18 @@ function zeichnen(meineId, frisch) {
   return z;
 }
 
-/* Der Kopf: welcher Tag, und wer man ist. Die Flamme kommt später. */
+/* Die Flamme der App: ein Lauf, sobald es einen gibt — ab Tag 1. */
+const FLAMME = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+  '<path d="M12 2s1.2 3.2-1.4 5.9C8 10.6 6 12.4 6 15a6 6 0 0 0 12 0c0-2.2-1.1-3.7-2-5-.5 1-1.2 1.6-2 1.6 1-3.6-1-8-2-9.6z"/></svg>';
+
+/* Der Kopf: welcher Tag, wie viele am Stück, und wer man ist. */
 function kopf(meineId, z) {
   $("tag-kopf").textContent = "Tag " + z.tagNr;
+  const flamme = $("flamme");
+  flamme.hidden = z.lauf < 1;
+  flamme.innerHTML = FLAMME + z.lauf;
+  flamme.setAttribute("aria-label", z.lauf + (z.lauf === 1 ? " Tag" : " Tage") + " am Stück");
+  tageszeit();
   const p = stand.people.find((x) => x.id === meineId);
   const av = $("avatar");
   /* Der Ring nimmt die Farbe über currentColor; die Initialen stehen deshalb
@@ -125,13 +205,21 @@ async function dabeiSein(meineId) {
   await holen();
   const z = zeichnen(meineId, true);
   kopf(meineId, z);
+  feiern();
+}
+
+/* Nachts wird die Seite ruhiger — das Stylesheet hängt an data-phase. */
+function tageszeit() {
+  const c = kontext();
+  if (c) document.documentElement.dataset.phase = c.p;
 }
 
 /* ---- Und los ------------------------------------------------------- */
-let meineId = null;
-
 (async function los() {
   await holen();
+  /* Das Tier kommt sofort, auch zur Einrichtung: es läuft von der Seite
+     herein und sagt nichts, solange niemand da ist. */
+  begleiter.start();
   meineId = ich.lesen();
   if (!stand.people.some((p) => p.id === meineId)) {
     meineId = null;
@@ -148,6 +236,7 @@ let meineId = null;
     /* Der Kopf kommt einen Moment später. Erst füllt sich der Punkt, dann
        steht oben, wer da ist — nacheinander, nicht alles auf einmal. */
     setTimeout(() => kopf(meineId, z), neu ? 900 : 0);
+    if (neu) setTimeout(feiern, 500);
   } else {
     kopf(meineId, zeichnen(meineId, false));
   }
@@ -159,6 +248,7 @@ let meineId = null;
     try { if (await holen()) kopf(meineId, zeichnen(meineId, false)); } catch (e) {}
   };
   setInterval(nachsehen, 15000);
+  setInterval(tageszeit, 60000);
   document.addEventListener("visibilitychange", nachsehen);
 })().catch((e) => window.__fehlerZeigen && window.__fehlerZeigen(e));
 

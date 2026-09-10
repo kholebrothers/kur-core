@@ -111,6 +111,10 @@ Die acht Begleiter-Tests der Vier-Wochen-Kur — `katze`, `bewegung`, `klettern`
 `kein-teleport`, `kein-schwanz-im-nichts`, `spielen`, `verschwinden`,
 `naht-app-welt` — werden die Konformitätssuite des Kerns. Jede App erbt sie.
 
+Dazu kommt `tier`: Was jede Silhouette leisten muss, geprüft gegen jedes Tier
+in `test/beispiel/tiere.js`. Das sind im Moment die Katze der Vier-Wochen-Kur
+und das Schwein des Schaufensters.
+
 ## Herkunft
 
 Alles hier stammt aus `lifetracker` (`vier-wochen-kur`), einer laufenden,

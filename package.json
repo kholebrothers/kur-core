@@ -15,7 +15,7 @@
     "./pwa/*": "./pwa/*"
   },
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "TZ=Europe/Berlin node --test test/*.test.js",
     "dev": "wrangler dev --persist-to \"${TMPDIR:-/tmp}/kur-core-lokal\"",
     "deploy": "wrangler deploy",
     "db:local": "wrangler d1 execute kur-core --local --persist-to \"${TMPDIR:-/tmp}/kur-core-lokal\" --file=server/schema.sql",

@@ -77,6 +77,22 @@ export function lauf(dabei, heute, grenze) {
   return n;
 }
 
+/**
+ * Der längste Lauf in den letzten `tage` Tagen (voreingestellt 90, wie die
+ * Heatmap der App). Anders als `lauf()` ohne Lücke: ein bester Lauf, der
+ * Leertage schluckt, wäre nur ein bester Zeitraum.
+ */
+export function besterLauf(dabei, heute, tage) {
+  const n = tage || 90;
+  let best = 0, jetzt = 0, d = verschiebe(heute, -(n - 1));
+  for (let i = 0; i < n; i++) {
+    jetzt = dabei(d) ? jetzt + 1 : 0;
+    if (jetzt > best) best = jetzt;
+    d = verschiebe(d, 1);
+  }
+  return best;
+}
+
 /** An wie vielen der letzten `tage` Tage war jemand dabei? */
 export function dabeiIn(dabei, bis, tage) {
   let n = 0;

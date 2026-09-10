@@ -1,8 +1,9 @@
 /* Schaufenster — BELEGUNG, kein Kerninhalt.
    Aussehen nach dem Vorbild der Vier-Wochen-Kur (lifetracker/public/style.css):
    dieselbe Palette, dieselben Schriften, derselbe Kopf, dieselbe Heldenkarte.
-   Die Variablen --cat-* stehen schon da, für den Tag, an dem der Begleiter
-   hier einzieht; seine Klassen kommen mit ihm. */
+   Der Begleiter hier ist ein Schwein (--schwein-*, ganz unten). Die
+   Variablen --cat-* bleiben stehen: wer probeweise die Katze hineinreicht,
+   sieht sie in ihren eigenen Farben. */
 
 @font-face{font-family:'Fraunces';font-style:normal;font-weight:400 700;font-display:swap;
   src:url(/schaufenster/schriften/fraunces-latin.woff2) format('woff2');
@@ -188,4 +189,101 @@ code{font-size:.92em}
 .neu-anfangen{
   font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;
   background:var(--surface-2);color:var(--muted);animation:auftauchen .2s ease-out;
+}
+
+/* ---------------------------------------------------------------
+   Der Begleiter — hier ein Schwein.
+   Die Klassen sind der Vertrag von begleiter/begleiter.js (cat, cat-btn,
+   cat-canvas, cat-say, is-<pose>, flip, katz-*). Aus der Vier-Wochen-Kur
+   übernommen; nur das Tier und seine Farben sind andere.
+   --------------------------------------------------------------- */
+:root{
+  --schwein-o:color-mix(in oklab, #7A3344 70%, var(--ink));
+  --schwein-k:color-mix(in oklab, #7A3344 70%, var(--ink));
+  --schwein-s:#E7A0AD;
+  --schwein-f:#F7C6CD;
+  --schwein-r:#E48A9C;
+  --schwein-b:#D9577A;
+  --schwein-c:#4F8FB0;
+  --schwein-c2:#2F6580;
+}
+#begleiter{
+  position:fixed;left:0;top:0;z-index:45;pointer-events:none;
+  width:72px;height:56px;
+  transition:transform .9s cubic-bezier(.33,.9,.35,1);
+  will-change:transform;transform-origin:50% 100%;
+}
+#begleiter.flip{scale:-1 1}
+/* Nur das gemalte Tier fängt Klicks — geprüft wird pixelgenau in JS. */
+.cat-btn{
+  pointer-events:none;position:relative;display:block;
+  width:72px;height:56px;padding:0;overflow:visible;
+  -webkit-tap-highlight-color:transparent;
+}
+.cat-canvas{position:absolute;left:0;bottom:-1px;display:block;image-rendering:pixelated;pointer-events:none}
+
+#begleiter.is-hop .cat-canvas{animation:cathop .6s cubic-bezier(.3,1.5,.4,1)}
+#begleiter.is-purr .cat-canvas{animation:catpurr .5s ease-in-out 3}
+#begleiter.is-roll .cat-canvas{animation:catroll 1.4s ease-in-out}
+#begleiter.is-chase .cat-canvas{animation:catchase 1.6s linear}
+#begleiter.is-loaf .cat-canvas{transform:translateY(4px)}
+#begleiter.is-tailplay .cat-canvas{animation:tailplay 1.05s ease-in-out infinite}
+#begleiter.is-pounce .cat-canvas{animation:pounce .78s cubic-bezier(.3,1.4,.4,1)}
+#begleiter.is-knead .cat-canvas{animation:catpurr .52s ease-in-out infinite}
+#begleiter.is-belly .cat-canvas{animation:belly .7s cubic-bezier(.3,1.3,.4,1) forwards}
+#begleiter.is-sleep .cat-canvas{transform:translateY(5px)}
+#begleiter.is-peek-l .cat-canvas{transform:rotate(9deg)}
+#begleiter.is-peek-r .cat-canvas{transform:rotate(-9deg)}
+@keyframes cathop{0%{transform:translateY(0)}40%{transform:translateY(-16px)}100%{transform:translateY(0)}}
+@keyframes catpurr{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes catroll{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(180deg) translateY(6px)}}
+@keyframes catchase{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes tailplay{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes pounce{
+  0%{transform:translateY(0) scaleY(1)} 28%{transform:translateY(4px) scaleY(.84)}
+  62%{transform:translateY(-15px) scaleY(1.1)} 100%{transform:translateY(0) scaleY(1)}
+}
+@keyframes belly{0%{transform:rotate(0) translateY(0)}100%{transform:rotate(166deg) translateY(-5px)}}
+
+.cat-say{
+  position:absolute;left:50%;bottom:56px;transform:translate(-50%,6px);
+  min-width:120px;max-width:min(240px,60vw);
+  background:var(--ink);color:var(--bg);
+  padding:9px 12px;border-radius:12px;
+  font-size:12.5px;line-height:1.35;text-align:center;
+  opacity:0;transition:opacity .24s, transform .24s;pointer-events:none;
+}
+.cat-say.show{opacity:1;transform:translate(-50%,0)}
+.cat-say::after{
+  content:"";position:absolute;left:calc(50% + var(--arrow, 0px));top:100%;margin-left:-5px;
+  border:5px solid transparent;border-top-color:var(--ink);
+}
+:root[data-phase="nacht"] #begleiter{filter:saturate(.8)}
+
+/* Er spielt nur mit dem Bild; nichts hier setzt einen Haken. Verschwinden
+   heißt: über den Rand, oder eine Karte legt sich vor ihn. */
+body.katz-verdeckt #begleiter{z-index:0}
+body.katz-verdeckt .hero{position:relative;z-index:1}
+@keyframes katzTipp{0%{transform:scale(1)}38%{transform:scale(.84) rotate(-7deg)}100%{transform:scale(1)}}
+.katz-tipp{animation:katzTipp .48s cubic-bezier(.2,1.5,.4,1)}
+@keyframes katzReib{0%{transform:rotate(0)}32%{transform:rotate(.45deg)}68%{transform:rotate(-.3deg)}100%{transform:rotate(0)}}
+.hero.katz-reib{animation:katzReib 1.5s ease-in-out}
+@keyframes katzSchubs{0%{transform:translate(0,0)}34%{transform:translate(4px,-3px) rotate(3deg)}100%{transform:translate(0,0)}}
+.katz-schubs{animation:katzSchubs .56s cubic-bezier(.3,1.4,.4,1)}
+
+/* ---------------------------------------------------------------
+   Effekte der ersten drei Tage (schaufenster/effekte.js)
+   --------------------------------------------------------------- */
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none}
+.fx-welle{
+  position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+  border:2px solid var(--yolk);pointer-events:none;z-index:60;
+  animation:welle .9s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes welle{0%{transform:scale(1);opacity:.9}100%{transform:scale(26);opacity:0}}
+.fx-glimm{animation:glimm 1.6s ease-in-out}
+@keyframes glimm{
+  0%,100%{box-shadow:var(--shadow)}
+  40%{box-shadow:0 0 0 1px color-mix(in oklab, var(--yolk) 45%, transparent),
+                0 0 26px -4px color-mix(in oklab, var(--yolk) 55%, transparent)}
 }
