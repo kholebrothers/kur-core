@@ -60,6 +60,8 @@
        data-katze: für den Begleiter eine Wand (oben ein Weg, an den Seiten
        zum Klettern, dahinter ein Versteck) und etwas, woran er sich reibt. -->
   <section class="hero" id="hero" data-katze="wand stups" data-stups="reiben"></section>
+  <!-- Was außer "dabei sein" noch zum Tag gehören darf. Ab dem ersten Tag. -->
+  <section class="klein" id="klein" data-katze="wand stups" data-stups="reiben" hidden></section>
 </main>
 
 <!-- Das Konfetti liegt über allem und fängt keinen Klick. Darunter die
@@ -67,6 +69,9 @@
 <canvas id="fx" class="fx-leinwand" aria-hidden="true"></canvas>
 <div id="meldung" role="status" aria-live="polite"></div>
 
+<!-- Die Dev-Uhr muss vor allem anderen laufen: sie verschiebt die Zeit der
+     Seite. Außerhalb von localhost tut sie nichts. -->
+<script type="module" src="/dev/uhr.js"></script>
 <script type="module" src="/schaufenster/schaufenster.js"></script>
 </body>
 </html>

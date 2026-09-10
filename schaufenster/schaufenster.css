@@ -208,3 +208,51 @@ code{font-size:.92em}
   --schwein-c2:#2F6580;
 }
 :root[data-phase="nacht"] .cat{filter:saturate(.8)}
+
+/* ---------------------------------------------------------------
+   Die Kleinigkeiten (kleinigkeiten.js)
+   --------------------------------------------------------------- */
+.klein{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:12px;
+  position:relative;animation:auftauchen .35s ease-out;
+}
+.klein .k-kopf{display:flex;align-items:baseline;gap:10px}
+.klein h2{margin:0;font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:600;flex:1;min-width:0}
+.klein .k-zahl{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.klein .k-aendern{font-size:13px;color:var(--muted);padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.klein .k-lead{margin:-4px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+.klein .k-liste{display:flex;flex-direction:column;gap:2px}
+.klein .k-zeile{display:flex;align-items:center;gap:12px;min-height:46px;border-radius:12px;padding:0 6px;margin:0 -6px}
+.klein .k-kasten{
+  flex:0 0 auto;width:28px;height:28px;border-radius:9px;border:2px solid var(--line);
+  display:grid;place-items:center;background:var(--surface);
+  transition:background .16s,border-color .16s;
+}
+.klein .k-kasten svg{width:16px;height:16px;stroke:#fff;stroke-width:3;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;
+  transition:stroke-dashoffset .22s ease .04s}
+.klein .k-zeile.an .k-kasten{background:var(--sage);border-color:var(--sage)}
+.klein .k-zeile.an .k-kasten svg{stroke-dashoffset:0}
+.klein .k-name{flex:1;min-width:0;cursor:pointer;line-height:1.3}
+.klein .k-zeile.an .k-name{color:var(--muted)}
+.klein .k-weg{flex:0 0 auto;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;color:var(--muted)}
+.klein .k-weg:hover{background:var(--surface-2)}
+.klein .k-vorschlaege{display:flex;flex-wrap:wrap;gap:7px}
+.klein .k-vorschlag{
+  padding:8px 12px;border-radius:999px;border:1.5px dashed var(--line);
+  font-size:13.5px;color:var(--muted);background:var(--surface);
+  transition:transform .16s cubic-bezier(.2,1.6,.4,1),border-color .16s,color .16s;
+}
+.klein .k-vorschlag:hover{border-color:var(--sage);color:var(--ink)}
+.klein .k-vorschlag:active{transform:scale(.95)}
+.klein .k-eigen{display:flex;gap:8px}
+.klein .k-eigen input{
+  flex:1;min-width:0;font:inherit;font-size:16px;color:inherit;
+  padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);
+}
+.klein .k-eigen input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px color-mix(in oklab,var(--sage) 22%,transparent)}
+.klein .k-los{flex:0 0 auto;width:42px;border-radius:12px;font-size:20px;background:var(--ink);color:var(--bg)}
+.klein .k-eigen.wackel{animation:wackel .35s ease-in-out}
+.klein .k-hinweis{min-height:1.2em;font-size:13px;color:var(--muted);margin-top:-6px}
+.klein .k-hinweis:empty{display:none}

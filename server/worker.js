@@ -8,6 +8,7 @@
    ===================================================================== */
 
 import { beantworte } from "./api.js";
+import { jetztFuer } from "./dev-uhr.js";
 
 export default {
   async fetch(anfrage, umgebung) {
@@ -23,7 +24,9 @@ export default {
       });
     }
 
-    const antwort = await beantworte(anfrage, umgebung.DB);
+    /* Lokal darf die Dev-Uhr die Zeit verschieben, ausgeliefert nie —
+       siehe dev-uhr.js. */
+    const antwort = await beantworte(anfrage, umgebung.DB, {jetzt: jetztFuer(anfrage, umgebung)});
     if (antwort) return antwort;
 
     return umgebung.ASSETS.fetch(anfrage);

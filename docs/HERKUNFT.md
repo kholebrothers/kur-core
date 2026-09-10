@@ -159,6 +159,33 @@ aber es ist Belegung, die als Mechanik verkleidet ist.
 
 ## Erledigt
 
+### Eigene Kleinigkeiten, ab dem ersten Tag
+
+`domaene/optionen.js`: Jede Person darf anlegen, was für sie dazugehört. Die
+App kannte das nur als Favoriten, drei aus ihrem festen Katalog, und fragte
+erst ab Tag 2 danach („am ersten ist genug los“). Hier geht es ab Tag 1, aus
+Vorschlägen oder frei geschrieben.
+
+Gespeichert wird ohne neue Tabelle und ohne neuen Wertetyp: eine Einstellung
+`o-<name>` mit dem Namen als Text und `ab` = Tag des Anlegens, abgehakt mit
+einem Tageseintrag unter derselben id. Das Präfix hält die Optionen von allen
+bestehenden Schlüsseln fern. `minimum` (die Favoriten der Kur) ist **nicht**
+angefasst. Wie beides bei der Umstellung in Schritt 8 zusammengeht, ist offen:
+die Kur hat einen Katalog, das Schaufenster freie Namen.
+
+Der Begleiter schlägt eine offene Kleinigkeit vor („Vielleicht: …?“), wenn
+der Tag schon zählt. Das geht über den `vorschlag()` des Tageskontexts, nie als
+Liste.
+
+### Die Dev-Uhr
+
+`dev/uhr.js` und `server/dev-uhr.js`: lokal den „aktuellen Tag“ verschieben,
+um Tag 1, 2 und 3 durchzuspielen, ohne zu warten. Die Seite ersetzt `Date`
+durch eine verschobene Uhr, der Worker glaubt dem Kopf `x-dev-tage`, aber nur
+mit `DEV_UHR=an` aus `.dev.vars`. Das Skript wird auch ausgeliefert, tut
+außerhalb von localhost aber nichts. Es wegzulassen hätte bedeutet, dass die
+Fehleranzeige der Seite im Netz über eine fehlende Datei stolpert.
+
 ### Animationen und Effekte als Modul
 
 Alles, womit die Vier-Wochen-Kur einen Haken feiert, ist jetzt ein Teil von

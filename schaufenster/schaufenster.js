@@ -18,6 +18,7 @@ import { heute, verschiebe, tagNummer } from "../domaene/datum.js";
 import { lauf, kette } from "../domaene/lauf.js";
 import { personenAus, gemeinsamerLauf } from "../domaene/stand.js";
 import { tageskontext } from "../domaene/tageskontext.js";
+import { optionenAus, neueOption } from "../domaene/optionen.js";
 import { erzeugeBegleiter } from "../begleiter/begleiter.js";
 import { erzeugeKonfetti } from "../fest/konfetti.js";
 import { erzeugeEffekte } from "../fest/effekte.js";
@@ -26,6 +27,7 @@ import { erzeugeFeier } from "../fest/feier.js";
 import { erzeugeMeldung } from "../fest/meldung.js";
 import { einrichten, zeichneHeld } from "./held.js";
 import { MELDUNGEN } from "./meldungen.js";
+import { zeichneKleinigkeiten, WORTE as KLEIN_WORTE } from "./kleinigkeiten.js";
 import { SCHWEIN } from "./schwein.js";
 import { SCHWEINSAETZE } from "./schwein-saetze.js";
 
@@ -97,9 +99,21 @@ function kontext() {
     dabei: person.dabei, start, seit: person.seit, name: person.name,
     ort: (einst.ort && einst.ort.wert) || ORT,
     anzahl: (t) => Math.max(eintraege(t), person.dabei(t) ? 1 : 0),
-    vorschlag: () => (person.dabei(heute()) ? null
-      : {v: MINIMUM, vtext: " Ein Tipp auf „Ich bin dabei“ reicht."})
+    vorschlag: () => {
+      if (!person.dabei(heute())) return {v: MINIMUM, vtext: " Ein Tipp auf „Ich bin dabei“ reicht."};
+      /* Der Tag zählt schon. Wenn es noch eine offene Kleinigkeit gibt,
+         schlägt der Begleiter genau eine vor — nie eine Liste. */
+      const offen = meineOptionen().find((o) => !o.an);
+      return offen ? {v: offen.id, vtext: " Vielleicht: " + offen.name + "?"} : null;
+    }
   });
+}
+
+/* Die eigenen Kleinigkeiten, mit dem, was heute abgehakt ist. */
+function meineOptionen() {
+  const t = heute();
+  const eintraege = (stand.log[t] && stand.log[t][meineId]) || {};
+  return optionenAus(stand.settings[meineId], t).map((o) => ({...o, an: !!eintraege[o.id]}));
 }
 
 /* Wie viele Tage seit dem letzten Mal dabei, vor heute? -1: nie. Daran
@@ -150,15 +164,15 @@ const feier = erzeugeFeier({
   }
 });
 
+/* Das Fest zu einem Haken. `seit`: Tage seit dem letzten Mal (-1: nie). */
+function feiernAn(el, seit, vorher) {
+  const c = kontext();
+  if (c) feier.haken(el, {n: c.n, kontext: c, heute: heute(), seit, vorher});
+}
 /* Das Fest zum Ja: am heutigen Punkt der Kette, der sich gerade füllt. */
 function feiern(vorher) {
-  const c = kontext();
-  if (!c) return;
   const held = $("hero");
-  feier.haken(held.querySelector(".dot.heute") || held, {
-    n: c.n, kontext: c, heute: heute(),
-    seit: vorher, vorher: vorher !== -1
-  });
+  feiernAn(held.querySelector(".dot.heute") || held, vorher, vorher !== -1);
 }
 
 /* ---- Was die Karte zeigt ------------------------------------------- */
@@ -196,8 +210,84 @@ function zahlen(meineId, frisch) {
 function zeichnen(meineId, frisch) {
   const z = zahlen(meineId, frisch);
   zeichneHeld($("hero"), z);
+  klein.zeichnen();
   return z;
 }
+
+/* ---- Die Kleinigkeiten --------------------------------------------- */
+/* Ab dem ersten Tag: anlegen, abhaken, wegnehmen. Die Regeln kommen aus
+   domaene/optionen.js, die Worte aus kleinigkeiten.js. */
+const klein = {
+  bearbeiten: false,
+  hinweis: "",
+  zeichnen() {
+    const karte = $("klein");
+    if (!meineId) { karte.hidden = true; return; }
+    karte.hidden = false;
+    zeichneKleinigkeiten(karte, {
+      optionen: meineOptionen(), bearbeiten: klein.bearbeiten, hinweis: klein.hinweis,
+      tun: {haken: klein.haken, anlegen: klein.anlegen, entfernen: klein.entfernen,
+            umschalten: () => { klein.bearbeiten = !klein.bearbeiten; klein.hinweis = ""; klein.zeichnen(); }}
+    });
+  },
+  melde(text, wo) {
+    klein.hinweis = text;
+    klein.zeichnen();
+    const h = $("klein").querySelector(".k-hinweis");
+    if (h) h.textContent = text;
+    if (wo) { const f = $("klein").querySelector(".k-eigen"); if (f) { f.classList.remove("wackel"); void f.offsetWidth; f.classList.add("wackel"); } }
+  },
+  /* Wie viele Tage seit diese Kleinigkeit zuletzt stand, vor heute. */
+  seit(id) {
+    const t = heute();
+    for (let i = 1; i <= 90; i++) {
+      const d = verschiebe(t, -i);
+      if (stand.log[d] && stand.log[d][meineId] && stand.log[d][meineId][id]) return i;
+    }
+    return -1;
+  },
+  async haken(id, an) {
+    const seit = klein.seit(id), vorher = pause() !== -1;
+    try {
+      await schicken("/api/entry", {date: heute(), person: meineId, habit: id, value: an ? true : null});
+    } catch (e) { klein.melde(KLEIN_WORTE.netz); return; }
+    await holen();
+    const z = zeichnen(meineId, false);
+    kopf(meineId, z);
+    if (!an) return;
+    const kasten = $("klein").querySelector('.k-kasten[data-id="' + id + '"]');
+    const zeile = kasten && kasten.closest(".k-zeile");
+    if (zeile) { zeile.classList.remove("fx-glow"); void zeile.offsetWidth; zeile.classList.add("fx-glow"); }
+    if (kasten) kasten.classList.add("fx-pop");
+    feiernAn(kasten || $("klein"), seit, vorher);
+  },
+  async anlegen(name, wo) {
+    const r = neueOption(name, optionenAus(stand.settings[meineId]), heute());
+    if (r.fehler) { klein.melde(KLEIN_WORTE[r.fehler] || "", wo); return; }
+    try {
+      await schicken("/api/setting", {person: meineId, key: r.id, value: r.name, ab: r.ab});
+    } catch (e) { klein.melde(KLEIN_WORTE[e.schluessel] || KLEIN_WORTE.netz, wo); return; }
+    await holen();
+    klein.hinweis = "";
+    /* Wer gerade anlegt, legt oft gleich noch eine an: das Anlegen bleibt
+       offen, bis "fertig" gedrückt wird. Sonst verschwände es mit der
+       ersten Kleinigkeit, weil die Karte dann nicht mehr leer ist. */
+    klein.bearbeiten = true;
+    klein.zeichnen();
+    const neu = [...$("klein").querySelectorAll(".k-name")].find((n) => n.textContent === r.name);
+    if (neu) konfetti.burstAt(neu, {count: 8, power: 4, scale: 0.8});
+    const feld = $("klein").querySelector(".k-eigen input");
+    if (feld && wo && wo.tagName === "FORM") feld.focus({preventScroll: true});
+  },
+  async entfernen(id) {
+    try {
+      await schicken("/api/setting", {person: meineId, key: id, value: null, ab: heute()});
+    } catch (e) { klein.melde(KLEIN_WORTE.netz); return; }
+    await holen();
+    if (!optionenAus(stand.settings[meineId]).length) klein.bearbeiten = false;
+    klein.zeichnen();
+  }
+};
 
 /* Die Flamme der App: ein Lauf, sobald es einen gibt — ab Tag 1. */
 const FLAMME = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +

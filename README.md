@@ -92,8 +92,9 @@ Zwei Zusagen gelten und werden vom Kern getestet, nicht von der App:
     https://kur-core.khole.workers.dev
 
 Eine Wirtsanwendung nach dem Vorbild der Vier-Wochen-Kur, die mit dem Kern
-mitwächst, auf echten Daten aus einer eigenen D1. Im Moment: ein Kopf und
-eine Heldenkarte.
+mitwächst, auf echten Daten aus einer eigenen D1. Im Moment: ein Kopf, eine
+Heldenkarte, die eigenen Kleinigkeiten, ein Schwein als Begleiter und das
+ganze Effekt-Repertoire der Kur.
 
 Wer neu ist, wird **in der Karte** eingerichtet — Name, dann das eine Ja.
 Der Tag der Anmeldung zählt schon; die Kette beginnt mit einem vollen Punkt
@@ -101,15 +102,25 @@ und wächst auf der Fibonacci-Leiter. An jedem weiteren Tag steht dasselbe Ja
 wieder da, solange der Tag offen ist: **dabei sein ist das tägliche
 Minimum.** Unter der Kette steht, wer sonst noch dabei ist.
 
+Darunter, **ab dem ersten Tag**, die Kleinigkeiten: was außer dabei sein noch
+zum Tag gehören darf, aus Vorschlägen gewählt oder selbst geschrieben, jeden
+Tag zum Abhaken. Nichts davon muss; jede zählt den Tag.
+
 Wer den Link hat, ist dabei — wie in der App. Wer einen Namen eintippt, den es
 schon gibt, ist diese Person. Kein Login ist eine Entscheidung, keine Lücke.
 
 Die Seite liegt in `schaufenster/` und ist **Belegung**: jedes Wort und jede
-Farbe gehört ihr. Der Begleiter ist noch nicht eingezogen, obwohl
-`begleiter/` fertig ist.
+Farbe gehört ihr.
 
 Lokal: `npm run db:local`, dann `npm run dev`. Der lokale Stand liegt im
 temporären Verzeichnis, nicht im Repo — siehe docs/HERKUNFT.md.
+
+**Die Dev-Uhr.** Lokal steht unten links ein Pult: `‹` und `›` schalten den
+„aktuellen Tag“ zurück und vor, `heute` stellt ihn zurück. Die ganze Seite
+geht mit, und der Worker nimmt Einträge für den verschobenen Tag an. Das
+tut er nur, weil `.dev.vars` `DEV_UHR=an` setzt — `wrangler deploy` liest
+diese Datei nicht, ein ausgelieferter Worker lässt sich nicht verschieben.
+Außerhalb von localhost erscheint das Pult nicht.
 
 ## Konformität
 
