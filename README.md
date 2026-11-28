@@ -114,7 +114,7 @@ Zwei Zusagen gelten und werden vom Kern getestet, nicht von der App:
 
 ## Schaufenster
 
-    https://kur-core.khole.workers.dev
+    https://kur-core.kholebrothers.workers.dev
 
 Eine Wirtsanwendung nach dem Vorbild der Vier-Wochen-Kur, die mit dem Kern
 mitwächst, auf echten Daten aus einer eigenen D1. Im Moment: ein Kopf, eine
